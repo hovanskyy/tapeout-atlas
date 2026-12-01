@@ -133,8 +133,10 @@ h3::before{content:"";width:calc(5*var(--u));height:calc(17*var(--u));background
 .note .flag{display:inline-block;width:0;height:0;border-top:calc(9*var(--u)) solid var(--ok);border-left:calc(9*var(--u)) solid transparent;margin-right:calc(4*var(--u));vertical-align:middle}
 .note .flag.g{border-top-color:var(--gold);margin-right:calc(7*var(--u))}
 .note .hatch{display:inline-block;width:calc(14*var(--u));height:calc(9*var(--u));margin-right:calc(6*var(--u));vertical-align:middle;border:1px dashed var(--accent);background:repeating-linear-gradient(135deg,transparent 0 2px,color-mix(in srgb,var(--accent) 45%,transparent) 2px 3px)}
-.who a,.note a{text-decoration:underline;text-decoration-color:var(--stroke-2);text-underline-offset:3px}
-.who a:hover,.note a:hover{text-decoration-color:var(--accent)}
+.who a,.note a,.credit a{text-decoration:underline;text-decoration-color:var(--stroke-2);text-underline-offset:3px}
+.who a:hover,.note a:hover,.credit a:hover{text-decoration-color:var(--accent)}
+.credit{flex:none;margin:0;padding:calc(2*var(--u)) calc(4*var(--u)) calc(6*var(--u));font-size:max(9.5px,calc(12*var(--u)));color:var(--faint)}
+.credit a{color:var(--muted)}
 
 /* ---------- the selected block: a strip along the bottom ---------- */
 #unit{position:absolute;z-index:4;left:calc(var(--side-w) + var(--gut-l) + calc(16*var(--u)));right:var(--gut-r);bottom:calc(16*var(--u));
@@ -270,6 +272,7 @@ h2{margin:calc(4*var(--u)) 0 0;font-family:var(--display);font-weight:800;font-s
       <p class="note"><span class="hatch"></span>A hatched block is vacant: nobody holds it.</p>
       <p class="note" id="src"></p>
     </section>
+    <p class="credit">Made for <a href="https://tapeout.net" target="_blank" rel="noopener">tapeout.net</a> users with love by <a href="https://x.com/Alex_TGH" target="_blank" rel="noopener">Alex Hovansky</a></p>
   </aside>
 </div>
 
