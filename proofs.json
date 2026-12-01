@@ -1,0 +1,319 @@
+{
+ "about": "Results of exhaustive solver runs on TapeOut Proof-of-Design tasks. A block is marked on the map only while its champion still has exactly the size recorded here.",
+ "kinds": {
+  "proved": "No cheaper circuit exists at any depth: fewer gates are impossible at this depth or shallower (every circuit shape searched), no circuit of smaller depth computes the function, and a deeper circuit cannot cost less.",
+  "gates": "No circuit with fewer gates exists at this depth or shallower (every circuit shape searched, Oct 2026). A design of a different depth is not ruled out.",
+  "model": "Sequential task: no cheaper circuit exists within the search model, one state code per state of the minimal automaton (SAT runs of Oct-Nov 2026)."
+ },
+ "tasks": {
+  "14": {
+   "kind": "gates",
+   "g": 16,
+   "d": 5
+  },
+  "19": {
+   "kind": "gates",
+   "g": 12,
+   "d": 5
+  },
+  "26": {
+   "kind": "proved",
+   "g": 9,
+   "d": 3
+  },
+  "27": {
+   "kind": "gates",
+   "g": 22,
+   "d": 5
+  },
+  "43": {
+   "kind": "gates",
+   "g": 19,
+   "d": 5
+  },
+  "71": {
+   "kind": "gates",
+   "g": 16,
+   "d": 5
+  },
+  "73": {
+   "kind": "model",
+   "C": 297
+  },
+  "74": {
+   "kind": "model",
+   "C": 8
+  },
+  "75": {
+   "kind": "model",
+   "C": 270
+  },
+  "76": {
+   "kind": "model",
+   "C": 208
+  },
+  "77": {
+   "kind": "model",
+   "C": 408
+  },
+  "78": {
+   "kind": "model",
+   "C": 392
+  },
+  "79": {
+   "kind": "model",
+   "C": 224
+  },
+  "81": {
+   "kind": "model",
+   "C": 2375
+  },
+  "82": {
+   "kind": "model",
+   "C": 8
+  },
+  "83": {
+   "kind": "model",
+   "C": 16
+  },
+  "84": {
+   "kind": "model",
+   "C": 33
+  },
+  "85": {
+   "kind": "model",
+   "C": 68
+  },
+  "86": {
+   "kind": "model",
+   "C": 36
+  },
+  "87": {
+   "kind": "model",
+   "C": 37
+  },
+  "88": {
+   "kind": "model",
+   "C": 48
+  },
+  "89": {
+   "kind": "model",
+   "C": 68
+  },
+  "92": {
+   "kind": "gates",
+   "g": 10,
+   "d": 4
+  },
+  "95": {
+   "kind": "model",
+   "C": 30
+  },
+  "96": {
+   "kind": "model",
+   "C": 50
+  },
+  "97": {
+   "kind": "model",
+   "C": 50
+  },
+  "98": {
+   "kind": "model",
+   "C": 52
+  },
+  "99": {
+   "kind": "model",
+   "C": 71
+  },
+  "100": {
+   "kind": "model",
+   "C": 65
+  },
+  "101": {
+   "kind": "model",
+   "C": 33
+  },
+  "122": {
+   "kind": "proved",
+   "g": 6,
+   "d": 3
+  },
+  "123": {
+   "kind": "gates",
+   "g": 12,
+   "d": 4
+  },
+  "127": {
+   "kind": "gates",
+   "g": 11,
+   "d": 5
+  },
+  "140": {
+   "kind": "gates",
+   "g": 17,
+   "d": 5
+  },
+  "155": {
+   "kind": "gates",
+   "g": 12,
+   "d": 5
+  },
+  "160": {
+   "kind": "gates",
+   "g": 16,
+   "d": 5
+  },
+  "177": {
+   "kind": "gates",
+   "g": 20,
+   "d": 4
+  },
+  "188": {
+   "kind": "gates",
+   "g": 16,
+   "d": 5
+  },
+  "202": {
+   "kind": "gates",
+   "g": 16,
+   "d": 5
+  },
+  "206": {
+   "kind": "proved",
+   "g": 6,
+   "d": 4
+  },
+  "211": {
+   "kind": "model",
+   "C": 33
+  },
+  "212": {
+   "kind": "model",
+   "C": 52
+  },
+  "213": {
+   "kind": "model",
+   "C": 69
+  },
+  "214": {
+   "kind": "model",
+   "C": 71
+  },
+  "215": {
+   "kind": "model",
+   "C": 71
+  },
+  "216": {
+   "kind": "model",
+   "C": 72
+  },
+  "217": {
+   "kind": "model",
+   "C": 68
+  },
+  "219": {
+   "kind": "model",
+   "C": 392
+  },
+  "220": {
+   "kind": "model",
+   "C": 64
+  },
+  "221": {
+   "kind": "model",
+   "C": 24
+  },
+  "222": {
+   "kind": "model",
+   "C": 27
+  },
+  "223": {
+   "kind": "model",
+   "C": 32
+  },
+  "224": {
+   "kind": "model",
+   "C": 35
+  },
+  "225": {
+   "kind": "model",
+   "C": 41
+  },
+  "226": {
+   "kind": "model",
+   "C": 756
+  },
+  "227": {
+   "kind": "model",
+   "C": 486
+  },
+  "228": {
+   "kind": "model",
+   "C": 729
+  },
+  "229": {
+   "kind": "model",
+   "C": 240
+  },
+  "230": {
+   "kind": "model",
+   "C": 224
+  },
+  "231": {
+   "kind": "model",
+   "C": 2375
+  },
+  "232": {
+   "kind": "model",
+   "C": 270
+  },
+  "233": {
+   "kind": "model",
+   "C": 297
+  },
+  "234": {
+   "kind": "model",
+   "C": 57
+  },
+  "235": {
+   "kind": "model",
+   "C": 24
+  },
+  "236": {
+   "kind": "model",
+   "C": 34
+  },
+  "237": {
+   "kind": "model",
+   "C": 42
+  },
+  "261": {
+   "kind": "model",
+   "C": 41
+  },
+  "262": {
+   "kind": "model",
+   "C": 43
+  },
+  "263": {
+   "kind": "model",
+   "C": 152
+  },
+  "264": {
+   "kind": "model",
+   "C": 224
+  },
+  "265": {
+   "kind": "model",
+   "C": 144
+  },
+  "266": {
+   "kind": "model",
+   "C": 33
+  },
+  "267": {
+   "kind": "model",
+   "C": 48
+  }
+ }
+}

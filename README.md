@@ -14,8 +14,9 @@ seconds and the signal ripples through the NAND gates from left to right.
 - **What a block is worth.** Mining weight, BEM earned a day, how long the champion has held it,
   and the cost a challenger has to beat (area × depth³).
 - **Latest takeovers**, most recent first.
-- **Searched to the floor.** A mark on blocks where an exhaustive solver run found no cheaper
-  circuit within its search model. It is a search result, not a proof of optimality.
+- **Search marks.** A corner flag on blocks where an exhaustive solver run found no cheaper circuit.
+  A gold flag means proven optimal at any depth. What exactly was searched for each task is in `proofs.json`.
+- **Vacant blocks**, hatched: tasks nobody holds on that processor, with what they would pay.
 
 ## Run it
 
@@ -42,10 +43,13 @@ The argument is the BEM price in USD, used only for the dollar figure next to da
 
 | What | Source |
 |---|---|
+| Who holds each task, cost, depth, size | `bestSlot` and `getMiner` on the mining contract |
 | Circuits (netlists) | `netlist(uint256)` on the TapeOut and Behemoth circuit contracts |
 | Current owners | `ownerOf(uint256)` on the same contracts |
-| The board: who holds which task, cost, depth | public mirror [ddgsdde/tap](https://github.com/ddgsdde/tap) |
+| Counterexamples on vacant blocks | `ceCount` on the mining contract |
 | Task list, total mining weight | tapeout.net |
+
+Every contract call is pinned to one block, so a snapshot is consistent.
 
 Earnings are an estimate: block weight divided by total verified weight, times 7,200 BEM mined a day.
 
@@ -54,6 +58,7 @@ Earnings are an estimate: block weight divided by total verified weight, times 7
 - `index.html` — the page: layout, the circuit simulator and the canvas renderer, no dependencies.
 - `atlas-data.json` — the snapshot the page loads.
 - `build_data.py` — rebuilds the snapshot from the chain.
+- `proofs.json` — results of our exhaustive searches: for which tasks nothing cheaper exists, and in what sense.
 - `tools/preview.py` — local server.
 
 This is an independent community project and is not affiliated with the TapeOut team.

@@ -2,8 +2,10 @@
 """Builds atlas-data.json for TapeOut Atlas: every champion circuit of the Proof-of-Design
 board (TapeOut and Behemoth processors) with its current owner, read from BNB Chain.
 
-Sources: the board from the public mirror github.com/ddgsdde/tap, netlists and owners via
-netlist(uint256) and ownerOf(uint256) on the circuit contracts, protocol stats from tapeout.net.
+Everything about the board comes straight from the contracts, pinned to one block:
+bestSlot and getMiner on the mining contract (who holds each task, cost, depth, size),
+netlist and ownerOf on the circuit contracts. The task list and the total mining weight
+come from tapeout.net.
 
 Usage: python3 build_data.py [BEM price in USD]    (standard library only)"""
 import json,os,re,sys,time,urllib.request
@@ -12,6 +14,7 @@ RPCS=['https://bsc-rpc.publicnode.com','https://bsc-dataseed.binance.org','https
 UA={'content-type':'application/json','user-agent':'Mozilla/5.0'}
 def get(url,hdr=None):
     return json.load(urllib.request.urlopen(urllib.request.Request(url,headers=dict(UA,**(hdr or {}))),timeout=40))
+BLOCK='latest'   # set in main() so the whole snapshot is read at one block
 def rpc(method,params):
     err=None
     for k in range(3):
@@ -31,17 +34,38 @@ def multicall(calls):
         ln=len(d)//2; tuples.append(pad(t)+pad(1)+pad(0x60)+pad(ln)+d+'00'*((32-ln%32)%32))
     offs=[];cur=32*n
     for tp in tuples: offs.append(cur); cur+=len(tp)//2
-    h=rpc('eth_call',[{'to':MC3,'data':'0x82ad56cb'+pad(0x20)+pad(n)+''.join(pad(o) for o in offs)+''.join(tuples)},'latest'])[2:]
+    h=rpc('eth_call',[{'to':MC3,'data':'0x82ad56cb'+pad(0x20)+pad(n)+''.join(pad(o) for o in offs)+''.join(tuples)},BLOCK])[2:]
     base=128; out=[]
     for i in range(int(h[64:128],16)):
         off=int(h[base+64*i:base+64*(i+1)],16)*2+base
         ok=int(h[off:off+64],16); boff=int(h[off+64:off+128],16)*2+off; ln=int(h[boff:boff+64],16)
         out.append(h[boff+64:boff+64+ln*2] if ok else None)
     return out
-SEL='3fc4be56'   # netlist(uint256)
-OWNER='6352211e' # ownerOf(uint256)
+_RC=[0x1,0x8082,0x800000000000808A,0x8000000080008000,0x808B,0x80000001,0x8000000080008081,0x8000000000008009,0x8A,0x88,0x80008009,0x8000000A,
+     0x8000808B,0x800000000000008B,0x8000000000008089,0x8000000000008003,0x8000000000008002,0x8000000000000080,0x800A,0x800000008000000A,
+     0x8000000080008081,0x8000000000008080,0x80000001,0x8000000080008008]
+_ROT=[[0,36,3,41,18],[1,44,10,45,2],[62,6,43,15,61],[28,55,25,21,56],[27,20,39,8,14]]
+def keccak256(data):
+    """Keccak-256 as used by Ethereum (not SHA3-256), so the script needs nothing outside the standard library."""
+    M=(1<<64)-1; rol=lambda v,n:((v<<n)|(v>>(64-n)))&M if n else v
+    s=[[0]*5 for _ in range(5)]; p=bytearray(data); p.append(1); p+=b'\0'*((-len(p))%136); p[-1]|=0x80
+    for o in range(0,len(p),136):
+        for i in range(17): s[i%5][i//5]^=int.from_bytes(p[o+8*i:o+8*i+8],'little')
+        for rc in _RC:
+            c=[s[x][0]^s[x][1]^s[x][2]^s[x][3]^s[x][4] for x in range(5)]
+            d=[c[(x-1)%5]^rol(c[(x+1)%5],1) for x in range(5)]
+            s=[[s[x][y]^d[x] for y in range(5)] for x in range(5)]
+            t=[[0]*5 for _ in range(5)]
+            for x in range(5):
+                for y in range(5): t[y][(2*x+3*y)%5]=rol(s[x][y],_ROT[x][y])
+            s=[[t[x][y]^((~t[(x+1)%5][y])&t[(x+2)%5][y]) for y in range(5)] for x in range(5)]
+            s[0][0]^=rc
+    return b''.join(s[i][0].to_bytes(8,'little') for i in range(4))
+sel=lambda sig: keccak256(sig.encode())[:4].hex()
+MINING='0x7E2E0DC66a3bD9103E69b766afA62d9f7b697b46'
+SEL,OWNER=sel('netlist(uint256)'),sel('ownerOf(uint256)')                      # on the circuit contracts
+BEST,MINER,CE=sel('bestSlot(uint32,address)'),sel('getMiner(bytes32)'),sel('ceCount(uint32,address)')   # on the mining contract
 PROC={'tapeout':('0xb1024b89886B9a34Aa4ff5F31C411D708b20a14C',1,'TapeOut'),'behemoth':('0x1F5Cb4aeaE1807Bf60c3b9C0D8aDBCC14e91f12C',6,'Behemoth')}
-MIRROR='https://raw.githubusercontent.com/ddgsdde/tap/main/data/latest/leaderboards/%s.json'
 
 # ---------- English names ----------
 RULES=[(r'^与门 AND$','AND gate'),(r'^或门 OR$','OR gate'),(r'^异或门 XOR$','XOR gate'),(r'^与非门 NAND$','NAND gate'),(r'^蕴含 A→B$','Implication A→B'),
@@ -103,10 +127,23 @@ def parse(hexnet,nIn):
 def main():
     stats=get('https://tapeout.net/pod/pod-stats.json',{'origin':'https://tapeout.net'})
     tmpl={r['taskId']:r for r in get('https://tapeout.net/pod/pod-templates.json',{'origin':'https://tapeout.net'})['rows']}
-    boards={}; snap=None
+    global BLOCK
+    n=int(rpc('eth_blockNumber',[]),16)-3; BLOCK=hex(n)          # a few blocks back, so every node already has it
+    ts=int(rpc('eth_getBlockByNumber',[BLOCK,False])['timestamp'],16)
+    snap=(n,time.strftime('%Y-%m-%dT%H:%M:%S.000Z',time.gmtime(ts)))
+    boards={}; ids=sorted(tmpl)
     for key,(addr,P,label) in PROC.items():
-        lb=get(MIRROR%key); snap=snap or (lb['snapshotBlock'],lb['blockTimeUTC'])
-        rows=[r for r in lb['rows'] if r.get('circuitId') not in (None,'')]
+        # who holds each task: bestSlot gives (circuit id + 1, cost); getMiner gives the champion's size and history
+        best=[]
+        for i in range(0,len(ids),200): best+=multicall([(MINING,BEST+pad(t)+pad(addr)) for t in ids[i:i+200]])
+        held=[(t,int(h[:64],16)-1,int(h[64:128],16)) for t,h in zip(ids,best) if h and int(h[:64],16)>0]
+        miners=[]
+        for i in range(0,len(held),120): miners+=multicall([(MINING,MINER+keccak256(bytes.fromhex(addr[2:])+cid.to_bytes(32,'big')).hex()) for t,cid,c in held[i:i+120]])
+        rows=[]
+        for (t,cid,cost),h in zip(held,miners):
+            w=[int(h[i:i+64],16) for i in range(0,64*22,64)]
+            assert w[1]==cid and w[2]==t,(key,t,cid,w[1],w[2])
+            rows.append(dict(taskId=t,circuitId=cid,cost=cost,gateCount=w[3],stateCount=w[4],depth=w[5],area=w[6],since=w[8],registrant='0x%040x'%w[10],bonus=w[14],nIn=tmpl[t]['nIn']))
         nets=[];owners=[]
         for i in range(0,len(rows),90): nets+=multicall([(addr,SEL+pad(int(r['circuitId']))) for r in rows[i:i+90]])
         # the slot belongs to whoever holds the circuit NFT now; the registrant is only who started the miner
@@ -116,24 +153,25 @@ def main():
             ln=int(h[64:128],16); e=parse(h[128:128+ln*2],r['nIn'])
             assert len(e)//2==int(r['gateCount']),(key,r['taskId'],len(e)//2,r['gateCount'])
             slots[r['taskId']]=dict(cid=int(r['circuitId']),g=int(r['gateCount']),s=int(r['stateCount']),d=int(r['depth']),A=int(r['area']),C=int(r['cost']),
-                bonus=int(r['bonus']),since=int(r['since']),reg=r['registrant'],own=('0x'+o[-40:]) if o else r['registrant'].lower(),e=e)
-        boards[key]=dict(P=P,label=label,circuits=addr,slots=slots)
-        print(key,'slots',len(slots),'elements',sum(s['g'] for s in slots.values()),file=sys.stderr)
+                bonus=int(r['bonus']),since=int(r['since']),reg=r['registrant'],own=('0x'+o[-40:]) if o else r['registrant'],e=e)
+        # blocks nobody holds on this processor, with the number of counterexamples registered for the task there
+        vac=[t for t in sorted(tmpl) if t not in slots]; vacant={}
+        if vac:
+            for t,h in zip(vac,multicall([(MINING,CE+pad(t)+pad(addr)) for t in vac])): vacant[t]=dict(ce=int(h,16) if h else 0)
+        boards[key]=dict(P=P,label=label,circuits=addr,slots=slots,vacant=vacant)
+        print(key,'slots',len(slots),'elements',sum(s['g'] for s in slots.values()),'vacant',vacant,file=sys.stderr)
     tasks=[];bad=[]
     for tid in sorted(tmpl):
         t=tmpl[tid]; e=en(t['name'])
         if not e or re.search(r'[一-鿿]',e): bad.append((tid,t['name'])); e=e or t['name']
         tasks.append(dict(id=tid,zh=t['name'],en=e,fam=family(e,t['kind']),kind=t['kind'],nIn=t['nIn'],nOut=t['nOut'],cyc=t['cycles'],refG=t['gates'],refC=int(t['cost'])))
     if bad: print('UNTRANSLATED',bad,file=sys.stderr)
-    # exhaustive-search marks: sequential tasks closed in our SAT campaign (Oct 29 – Nov 3, 2026); 80 and 218 stayed open
-    CUTOFF=1793232000  # 2026-10-29 00:00 UTC: holder must predate the campaign
-    for t in tasks:
-        if t['kind']=='seq' and t['id'] not in (80,218):
-            a=boards['tapeout']['slots'].get(t['id'])
-            if a and a['since']<CUTOFF:
-                for b in boards.values():
-                    s=b['slots'].get(t['id'])
-                    if s and s['C']==a['C']: s['floor']=1
+    # search marks, see proofs.json: a block is marked only while its champion still has exactly the recorded size
+    proofs=json.load(open(os.path.join(os.path.dirname(OUT),'proofs.json'),encoding='utf-8'))['tasks']
+    for tid,pr in proofs.items():
+        for bd in boards.values():
+            s=bd['slots'].get(int(tid))
+            if s and (s['C']==pr['C'] if 'C' in pr else (s['g']==pr['g'] and s['d']==pr['d'] and s['s']==0)): s['floor']=pr['kind']
     out=dict(meta=dict(block=snap[0],time=snap[1],built=int(time.time()),totalVerifWeight=int(stats['totalVerifWeight']),emissionPerDay=7200,verifiedShare=0.99,
                        bemUsd=float(sys.argv[1]) if len(sys.argv)>1 else None),fam=FAM,tasks=tasks,boards=boards)
     json.dump(out,open(OUT,'w'),ensure_ascii=False,separators=(',',':'))

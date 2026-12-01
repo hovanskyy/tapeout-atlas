@@ -11,7 +11,7 @@
   --stroke:#272d45; --stroke-2:#3d4566;
   --text:#f5f2ec; --muted:#aab1c8; --faint:#7b83a0;
   --accent:#f43f55; --accent-ink:#1a0409; --cool:#8fe6ff;
-  --hot:#ffb04a; --hot-strong:#fff0c2; --ok:#8fe6ff;
+  --hot:#ffb04a; --hot-strong:#fff0c2; --ok:#8fe6ff; --gold:#ffb72e;
   --display:'Barlow Condensed','Arial Narrow',sans-serif; --body:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;
   --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
   --side-w:320px; --top-h:60px;
@@ -78,6 +78,10 @@ a{color:inherit}
 .ct span,.hint{font-family:var(--display);font-weight:600;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
 .hint{margin:0;white-space:nowrap}
 .hint kbd{font:inherit;color:var(--text);border:1px solid var(--stroke-2);border-radius:3px;padding:2px 5px;margin:0 4px 0 8px}
+/* counters that are also filters: press to light up those blocks */
+.ctb{border:0;background:none;padding:0 0 2px;cursor:pointer;border-bottom:2px solid transparent}
+.ctb b{color:var(--ok)}#c-vw b{color:var(--accent)}
+.ctb:hover span,.ctb[aria-pressed="true"] span{color:var(--text)}.ctb[aria-pressed="true"]{border-bottom-color:var(--text)}
 .zoom{display:flex;gap:6px}
 .zoom .btn{width:32px;height:30px;padding:0;font-size:17px}
 
@@ -104,6 +108,9 @@ h3::before{content:"";width:5px;height:17px;background:var(--accent);transform:s
 .legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
 .note{margin:12px 0 0;font-size:12px;color:var(--faint)}
 .note .sig{display:inline-block;width:14px;height:3px;background:var(--hot);margin-right:6px;vertical-align:middle}
+.note .flag{display:inline-block;width:0;height:0;border-top:9px solid var(--ok);border-left:9px solid transparent;margin-right:4px;vertical-align:middle}
+.note .flag.g{border-top-color:var(--gold);margin-right:7px}
+.note .hatch{display:inline-block;width:14px;height:9px;margin-right:6px;vertical-align:middle;border:1px dashed var(--accent);background:repeating-linear-gradient(135deg,transparent 0 2px,color-mix(in srgb,var(--accent) 45%,transparent) 2px 3px)}
 .who a,.note a{text-decoration:underline;text-decoration-color:var(--stroke-2);text-underline-offset:3px}
 .who a:hover,.note a:hover{text-decoration-color:var(--accent)}
 
@@ -113,6 +120,8 @@ h3::before{content:"";width:5px;height:17px;background:var(--accent);transform:s
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px}
 .chip{font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.1em;text-transform:uppercase;padding:2px 8px;border:1px solid var(--stroke-2);border-radius:2px;color:var(--muted);white-space:nowrap}
 .chip.tier{border:0;color:#0a0a0a;background:var(--tier,#9aa7b8);padding:3px 13px;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.chip.tier[data-tier="vacant"]{--tier:var(--accent);color:#fff}
+.chip.mk{border-color:var(--ok);color:var(--ok)}.chip.mk[data-k="proved"]{border-color:var(--gold);color:var(--gold)}
 .chip.tier[data-tier="legendary"]{--tier:#ffb72e}.chip.tier[data-tier="epic"]{--tier:#b98cff}.chip.tier[data-tier="rare"]{--tier:#52b1ff}
 .eyebrow{margin:0;font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
 h2{margin:4px 0 0;font-family:var(--display);font-weight:800;font-style:italic;font-size:42px;line-height:.92;letter-spacing:.005em;text-transform:uppercase;text-wrap:balance;overflow-wrap:anywhere}
@@ -146,7 +155,10 @@ h2{margin:4px 0 0;font-family:var(--display);font-weight:800;font-style:italic;f
 .acts .btn{flex:1 1 0;padding:0 10px}
 .floor{grid-column:1/-1;margin:0;padding:8px 12px;border-left:3px solid var(--ok);border-radius:0 4px 4px 0;background:color-mix(in srgb,var(--ok) 7%,transparent);font-size:12.5px;color:var(--muted)}
 .floor b{font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ok);margin-right:8px}
+.floor[data-k="proved"]{border-left-color:var(--gold);background:color-mix(in srgb,var(--gold) 8%,transparent)}.floor[data-k="proved"] b{color:var(--gold)}
+.u-side .note{margin:0;font-size:12.5px;color:var(--muted)}
 
+@media (max-width:1560px){.hint{display:none}}
 @media (max-width:1180px){#unit{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}.u-side{grid-column:1/-1;flex-direction:row;align-items:stretch}.feed{flex:1 1 0}.acts{flex:0 0 200px;flex-direction:column}}
 @media (max-width:900px){
   body{overflow:auto}
@@ -204,6 +216,8 @@ h2{margin:4px 0 0;font-family:var(--display);font-weight:800;font-style:italic;f
     <div class="ct"><b id="c-h">—</b><span>champions</span></div>
     <div class="ct"><b id="c-g">—</b><span>gates</span></div>
     <div class="ct"><b>7,200</b><span>BEM a day</span></div>
+    <button type="button" class="ct ctb" id="c-fw" aria-pressed="false" hidden><b id="c-f">0</b><span>searched</span></button>
+    <button type="button" class="ct ctb" id="c-vw" aria-pressed="false" hidden><b id="c-v">0</b><span>vacant</span></button>
     <p class="hint"><kbd>Scroll</kbd>zoom<kbd>Drag</kbd>move<kbd>Click</kbd>select</p>
     <div class="zoom"><button type="button" class="btn" id="zout" aria-label="Zoom out">−</button><button type="button" class="btn" id="zin" aria-label="Zoom in">+</button></div>
   </div>
@@ -228,6 +242,8 @@ h2{margin:4px 0 0;font-family:var(--display);font-weight:800;font-style:italic;f
       <h3>Reading the map</h3>
       <ul class="legend" id="legend" aria-label="Block families"></ul>
       <p class="note"><span class="sig"></span>A wire or gate carrying a 1. Inputs change every couple of seconds and the result ripples left to right.</p>
+      <p class="note"><span class="flag"></span><span class="flag g"></span>A corner flag: an exhaustive search found no cheaper circuit for this block. Gold means proven optimal at any depth.</p>
+      <p class="note"><span class="hatch"></span>A hatched block is vacant: nobody holds it.</p>
       <p class="note" id="src"></p>
     </section>
   </aside>
@@ -308,7 +324,7 @@ const sc=document.createElement('canvas'),sx=sc.getContext('2d');
 let T={},FONT_D='',FONT_M='',LW='700';
 function readTokens(){const cs=getComputedStyle(root),t=n=>cs.getPropertyValue(n).trim();
   T={sub:t('--die-sub'),blk:t('--die-block'),ring:t('--die-ring'),pad:t('--die-pad'),mark:t('--die-mark'),plate:t('--die-plate'),dim:t('--die-dim'),num:t('--die-num'),
-     sel:t('--sel'),ink:t('--text'),hot:t('--hot'),hot2:t('--hot-strong'),ok:t('--ok')};FONT_D=t('--display');FONT_M=t('--mono');LW=t('--die-lw')||'700';}
+     sel:t('--sel'),ink:t('--text'),hot:t('--hot'),hot2:t('--hot-strong'),ok:t('--ok'),gold:t('--gold'),vac:t('--accent')};FONT_D=t('--display');FONT_M=t('--mono');LW=t('--die-lw')||'700';}
 // Circuits view: family hue on the metal layers. Owners view: one colour per champion, the eight biggest get their own.
 const HUE=[214,196,230,246,264,180,278,318,338];
 const m1=f=>`hsl(${HUE[f]} 62% 62%)`,m2=f=>`hsl(${HUE[f]+16} 48% 56%)`,cell=f=>`hsl(${HUE[f]} 42% 30%)`;
@@ -398,6 +414,12 @@ function renderStatic(){
     const f=frame(b);if(!onScreen(f))continue;
     const fam=b.t.fam,c=circuitOf(b),s=slotOf(b),oc=own&&s?colOf(s):null;
     g.fillStyle=T.blk;g.fillRect(f.bx,f.by,f.bw,f.bh);
+    if(!s){ // a block nobody holds: hatched, with a dashed edge
+      g.save();g.beginPath();g.rect(f.bx,f.by,f.bw,f.bh);g.clip();g.strokeStyle=T.vac;g.globalAlpha=0.3;g.lineWidth=1;g.beginPath();
+      for(let q=-f.bh;q<f.bw;q+=7){g.moveTo(f.bx+q,f.by+f.bh);g.lineTo(f.bx+q+f.bh,f.by);}g.stroke();g.restore();
+      g.strokeStyle=T.vac;g.setLineDash([4,3]);g.strokeRect(Math.round(f.bx)+.5,Math.round(f.by)+.5,f.bw,f.bh);g.setLineDash([]);
+      if(matches&&!matches.has(b)){g.fillStyle=T.dim;g.fillRect(f.bx,f.by,f.bw,f.bh);}
+      continue;}
     if(oc){g.globalAlpha=0.17;g.fillStyle=oc;g.fillRect(f.bx,f.by,f.bw,f.bh);g.globalAlpha=1;}
     if(c){
       const colPx=f.XW*c.cw,rowPx=f.YH/c.rows;
@@ -420,13 +442,18 @@ function renderStatic(){
   }
   // labels sit on small plates so they stay readable over the routing
   g.textBaseline='top';
-  for(const b of blocks){const f=frame(b);if(!onScreen(f)||f.bw<58||f.bh<30||(matches&&!matches.has(b)))continue;
+  for(const b of blocks){const f=frame(b);if(!onScreen(f)||(matches&&!matches.has(b)))continue;const s=slotOf(b);
+    if(!s){if(f.bw>=40&&f.bh>=18){const th=f.bw>=72?13:10;g.font=`${LW} ${th}px ${FONT_D}`;const tw=g.measureText('VACANT').width;
+        g.fillStyle=T.plate;g.fillRect(f.bx+f.bw/2-tw/2-4,f.by+f.bh/2-th/2-3,tw+8,th+6);g.fillStyle=T.vac;g.fillText('VACANT',f.bx+f.bw/2-tw/2,f.by+f.bh/2-th/2);}
+      continue;}
+    // corner flag: an exhaustive search found nothing cheaper (gold: proven optimal at any depth)
+    if(s.floor&&f.bw>=18){const z=Math.max(5,Math.min(13,f.bw*0.17));g.fillStyle=s.floor==='proved'?T.gold:T.ok;g.beginPath();g.moveTo(f.bx+f.bw-z,f.by);g.lineTo(f.bx+f.bw,f.by);g.lineTo(f.bx+f.bw,f.by+z);g.closePath();g.fill();}
+    if(f.bw<58||f.bh<30)continue;
     const num=String(b.t.id).padStart(3,'0'),name=f.bw>150?b.t.en:'';g.font=`500 10px ${FONT_M}`;const wn=g.measureText(num).width;
     g.font=`${LW} 12px ${FONT_D}`;const wt=name?Math.min(g.measureText(name).width,f.bw-wn-22):0;
     g.fillStyle=T.plate;g.fillRect(f.bx+3,f.by+3,wn+(name?wt+12:6),15);
     g.font=`500 10px ${FONT_M}`;g.fillStyle=T.num;g.fillText(num,f.bx+6,f.by+6);
-    if(name){g.font=`${LW} 12px ${FONT_D}`;g.fillStyle=T.ink;g.save();g.beginPath();g.rect(f.bx+wn+10,f.by+3,wt+2,15);g.clip();g.fillText(name,f.bx+wn+11,f.by+5);g.restore();}
-    if(slotOf(b)&&slotOf(b).floor&&f.bw>80){g.fillStyle=T.ok;g.beginPath();g.arc(f.bx+f.bw-8,f.by+9,2.6,0,7);g.fill();}}
+    if(name){g.font=`${LW} 12px ${FONT_D}`;g.fillStyle=T.ink;g.save();g.beginPath();g.rect(f.bx+wn+10,f.by+3,wt+2,15);g.clip();g.fillText(name,f.bx+wn+11,f.by+5);g.restore();}}
   // marking etched along the bottom edge
   g.font=`500 ${Math.max(7,8.5*k)}px ${FONT_M}`;g.fillStyle=T.mark;g.textBaseline='middle';
   g.fillText(`TAPEOUT ATLAS  ·  PROOF-OF-DESIGN  ·  ${D.boards[board].label.toUpperCase()} PROCESSOR  ·  BNB CHAIN BLOCK ${D.meta.block}  ·  ${S[board].n} CIRCUITS  ${fmt(S[board].g)} ELEMENTS`,wx(64),wy(WH-38.5));
@@ -508,13 +535,26 @@ function stats(){
     S[key]={n:rows.length,g,rows,by,hby,holders,takes,maxW:mx(r=>r.w),maxG:mx(r=>r.s.g),maxD:mx(r=>r.s.d),maxR:mx(r=>r.ratio),maxDays:mx(r=>r.days)};}
 }
 const lg=(v,m)=>Math.max(0.03,Math.min(1,Math.log(1+v)/Math.log(1+m)));
+// What each search mark means; the results themselves are in proofs.json.
+const FLOOR={proved:['Proven optimal','No cheaper circuit exists at any depth: fewer gates are impossible at this depth or shallower, no shallower circuit computes this function, and a deeper one cannot cost less.'],
+  gates:['Searched to the floor','Every circuit shape was searched: no circuit with fewer gates exists at this depth or shallower. Run of Oct 2026.'],
+  model:['Searched to the floor','An exhaustive solver run found no cheaper circuit for this task within its search model. Run of Oct–Nov 2026.']};
 function select(b,zoom){
   sel=b;dirty=true;if(!b)return;circuitOf(b);const t=b.t,B=D.boards[board],st=S[board],r=st.by.get(b),fam=D.fam[t.fam];
   const head=`<p class="eyebrow">Block ${String(t.id).padStart(3,'0')} · ${esc(fam)}</p><h2>${esc(t.en)}</h2><p class="meta">${t.kind==='seq'?'Sequential, clocked':'Combinational'} · ${t.nIn} input${t.nIn===1?'':'s'}, ${t.nOut} output${t.nOut===1?'':'s'}</p>`;
-  if(!r){unit.innerHTML=`<div class="u-head">${head}<p class="meta">No circuit holds this block on ${esc(B.label)} right now.</p></div>`;return;}
-  const s=r.s,h=st.hby.get(s.own),pct=r.rank/st.n,tier=pct<=0.03?'legendary':pct<=0.15?'epic':pct<=0.45?'rare':'common',usd=D.meta.bemUsd?r.day*D.meta.bemUsd:null;
   const stat=(k,v,p,hi)=>`<li${hi?' class="hi"':''}><span class="k">${k}</span><b class="v">${v}</b><i class="bar" style="--p:${p.toFixed(3)}"></i></li>`;
-  unit.innerHTML=`<div class="u-head"><div class="chips"><span class="chip tier" data-tier="${tier}">${tier}</span><span class="chip">#${r.rank} of ${st.n} by weight</span></div>${head}
+  if(!r){ // vacant: say why if known, and what the block would pay with the circuit that holds the same task on the other processor
+    const V=(B.vacant||{})[t.id]||{},ok=Object.keys(D.boards).find(k=>k!==board),O=D.boards[ok],os=O.slots[t.id];
+    let h=`<div class="u-head"><div class="chips"><span class="chip tier" data-tier="vacant">Vacant</span></div>${head}
+      <p class="meta">No champion on ${esc(B.label)} right now.${V.ce?` ${V.ce} counterexample${V.ce===1?' is':'s are'} on record here: inputs on which an earlier champion's circuit gave the wrong answer. A champion that fails one loses the block.`:''}</p></div>`;
+    if(os){const w=(os.g+os.bonus)*B.P,day=w/D.meta.totalVerifWeight*D.meta.emissionPerDay*D.meta.verifiedShare,usd=D.meta.bemUsd?day*D.meta.bemUsd:null;
+      h+=`<ul class="stats">${stat('Would earn a day',`${day<10?day.toFixed(2):day.toFixed(1)}<small>BEM${usd!==null?' · $'+(usd<10?usd.toFixed(2):fmt(usd)):''}</small>`,lg(w,st.maxW),true)}
+        ${stat('Mining weight',fmt(w),lg(w,st.maxW))}${stat('Gates to burn',`${fmt(os.g)}<small>${esc(B.label)}</small>`,lg(os.g,st.maxG))}</ul>
+        <div class="u-side"><p class="note">These figures assume the circuit that holds this task on ${esc(O.label)}: #${os.cid}, ${os.g} gates, depth ${os.d}, cost ${fmt(os.C)}.</p>
+        <div class="acts"><button type="button" class="btn primary" id="zb">Zoom in</button><button type="button" class="btn" id="ob">See it on ${esc(O.label)}</button></div></div>`;}
+    unit.innerHTML=h;const zb=$('zb');if(zb)zb.onclick=()=>{zoomTo(b);kick();};const ob=$('ob');if(ob)ob.onclick=()=>{setBoard(ok);kick();};if(zoom)zoomTo(b);return;}
+  const s=r.s,h=st.hby.get(s.own),pct=r.rank/st.n,tier=pct<=0.03?'legendary':pct<=0.15?'epic':pct<=0.45?'rare':'common',usd=D.meta.bemUsd?r.day*D.meta.bemUsd:null;
+  unit.innerHTML=`<div class="u-head"><div class="chips"><span class="chip tier" data-tier="${tier}">${tier}</span><span class="chip">#${r.rank} of ${st.n} by weight</span>${s.floor?`<span class="chip mk" data-k="${s.floor}">${s.floor==='proved'?'Proven optimal':'Searched'}</span>`:''}</div>${head}
       <dl class="who"><dt>Champion</dt><dd><i class="sw" style="background:${h.col}"></i><a href="https://bscscan.com/address/${s.own}" target="_blank" rel="noopener">${short(s.own)}</a></dd>
         <dt>Circuit</dt><dd><a href="https://bscscan.com/nft/${B.circuits}/${s.cid}" target="_blank" rel="noopener">${esc(B.label)} #${s.cid}</a></dd>
         <dt>Cost to beat</dt><dd>${fmt(s.C)}</dd></dl></div>
@@ -529,12 +569,15 @@ function select(b,zoom){
     <div class="u-side"><div class="feed"><div class="feed-h">Live signals<span class="chip">Live</span></div>
         <div class="io"><span>In</span><div class="leds" id="led-in"></div></div><div class="io"><span>Out</span><div class="leds" id="led-out"></div></div></div>
       <div class="acts"><button type="button" class="btn primary" id="zb">Zoom in</button><button type="button" class="btn" id="sp" aria-pressed="${spot===s.own}">Champion's blocks · ${h.n}</button></div></div>
-    ${s.floor?`<p class="floor"><b>Searched to the floor</b>An exhaustive solver run found no cheaper circuit for this task within its search model. Run of Oct–Nov 2026.</p>`:''}`;
+    ${s.floor?`<p class="floor" data-k="${s.floor}"><b>${FLOOR[s.floor][0]}</b>${FLOOR[s.floor][1]}</p>`:''}`;
   const c=b.circ[board];if(c.nIn)lamps($('led-in'),c.nIn);lamps($('led-out'),c.nOut);readout();
   $('zb').onclick=()=>{zoomTo(b);kick();};$('sp').onclick=()=>{spotlight(s.own);kick();};if(zoom)zoomTo(b);
 }
 function panels(){
   const st=S[board];$('c-n').textContent=st.n;$('c-h').textContent=st.holders.length;$('c-g').textContent=fmt(st.g);
+  const nv=blocks.filter(b=>!slotOf(b)).length,nf=blocks.filter(b=>(slotOf(b)||{}).floor).length;
+  $('c-vw').hidden=!nv;$('c-v').textContent=nv;$('c-vw').setAttribute('aria-pressed',spot==='vacant');
+  $('c-fw').hidden=!nf;$('c-f').textContent=nf;$('c-fw').setAttribute('aria-pressed',spot==='floor');
   $('t-holders').setAttribute('aria-pressed',lbTab==='holders');$('t-blocks').setAttribute('aria-pressed',lbTab==='blocks');
   $('rank').innerHTML=lbTab==='holders'
     ?st.holders.slice(0,8).map(h=>`<li><button type="button" data-own="${h.own}" aria-pressed="${spot===h.own}"><span class="n">${String(h.rank).padStart(2,'0')}</span><span class="nm"><i class="sw" style="background:${h.col}"></i>${short(h.own)}<small>${h.n} block${h.n===1?'':'s'}</small></span><span class="val">${h.day.toFixed(1)}</span></button></li>`).join('')
@@ -545,11 +588,14 @@ function panels(){
 function filter(){
   const q=$('q').value.trim().toLowerCase();let hits=null;
   if(q)hits=blocks.filter(b=>String(b.t.id)===q||b.t.en.toLowerCase().includes(q)||b.t.zh.includes(q)||D.fam[b.t.fam].toLowerCase().includes(q));
+  else if(spot==='vacant')hits=blocks.filter(b=>!slotOf(b));
+  else if(spot==='floor')hits=blocks.filter(b=>(slotOf(b)||{}).floor);
   else if(spot)hits=blocks.filter(b=>{const s=slotOf(b);return s&&s.own===spot;});
   matches=hits?new Set(hits):null;dirty=true;return hits||[];
 }
 function setMode(m){mode=m;$('m-circ').setAttribute('aria-pressed',m==='circ');$('m-own').setAttribute('aria-pressed',m==='own');dirty=true;}
-function spotlight(own){spot=spot===own?null:own;if(spot){$('q').value='';setMode('own');}filter();panels();if(sel)select(sel,false);}
+// Light up one set of blocks and dim the rest: a champion's wallet, the vacant blocks, or the searched ones.
+function spotlight(own){spot=spot===own?null:own;if(spot){$('q').value='';if(spot.startsWith('0x'))setMode('own');}filter();panels();if(sel)select(sel,false);}
 function setBoard(k){board=k;$('b-tapeout').setAttribute('aria-pressed',k==='tapeout');$('b-behemoth').setAttribute('aria-pressed',k==='behemoth');filter();panels();if(sel)select(sel,false);dirty=true;}
 
 // pointer: drag to pan, pinch to zoom, click to select
@@ -559,7 +605,7 @@ cv.addEventListener('pointerdown',e=>{touched=true;cv.setPointerCapture(e.pointe
 cv.addEventListener('pointermove',e=>{
   const p=ptr.get(e.pointerId);
   if(!p){if(e.pointerType==='mouse'){const b=D?hit(e.offsetX,e.offsetY):null;hover=b;
-      if(b){const s=slotOf(b);tip.hidden=false;tip.innerHTML=`<b>${String(b.t.id).padStart(3,'0')}</b>${esc(b.t.en)}${s?`<small>${short(s.own)}</small>`:''}`;const tw=tip.offsetWidth;tip.style.left=Math.min(e.offsetX,cw-tw-24)+'px';tip.style.top=Math.min(e.offsetY,ch-44)+'px';}else tip.hidden=true;}
+      if(b){const s=slotOf(b);tip.hidden=false;tip.innerHTML=`<b>${String(b.t.id).padStart(3,'0')}</b>${esc(b.t.en)}${s?`<small>${short(s.own)}</small>`:'<small>vacant</small>'}`;const tw=tip.offsetWidth;tip.style.left=Math.min(e.offsetX,cw-tw-24)+'px';tip.style.top=Math.min(e.offsetY,ch-44)+'px';}else tip.hidden=true;}
     return;}
   const dx=e.offsetX-p[0],dy=e.offsetY-p[1];ptr.set(e.pointerId,[e.offsetX,e.offsetY]);moved+=Math.abs(dx)+Math.abs(dy);
   if(ptr.size===1){view={k:view.k,x:view.x+dx,y:view.y+dy};anim=null;dirty=true;}
@@ -578,7 +624,9 @@ cv.addEventListener('keydown',e=>{const s=60;let used=true;
 $('zin').onclick=()=>{zoomAt(free.x+free.w/2,free.y+free.h/2,1.6);kick();};$('zout').onclick=()=>{zoomAt(free.x+free.w/2,free.y+free.h/2,1/1.6);kick();};
 $('fit').onclick=()=>{touched=false;if(D){free=freeRect();layoutDie();fitK=Math.min(free.w/WW,free.h/WH);go(fitView());}kick();};
 $('b-tapeout').onclick=()=>{setBoard('tapeout');kick();};$('b-behemoth').onclick=()=>{setBoard('behemoth');kick();};
-$('m-circ').onclick=()=>{spot=null;setMode('circ');filter();panels();if(sel)select(sel,false);kick();};$('m-own').onclick=()=>{setMode('own');kick();};
+$('m-circ').onclick=()=>{if(spot&&spot.startsWith('0x'))spot=null;setMode('circ');filter();panels();if(sel)select(sel,false);kick();};$('m-own').onclick=()=>{setMode('own');kick();};
+$('c-fw').onclick=()=>{spotlight('floor');kick();};
+$('c-vw').onclick=()=>{spotlight('vacant');const v=blocks.find(b=>!slotOf(b));if(spot&&v)select(v,false);kick();};
 $('t-holders').onclick=()=>{lbTab='holders';panels();};$('t-blocks').onclick=()=>{lbTab='blocks';panels();};
 $('q').addEventListener('input',()=>{if(spot){spot=null;panels();}filter();kick();});
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const h=filter();if(h.length){select(h[0],true);kick();}}});
@@ -596,7 +644,7 @@ readTokens();resize();kick();
 fetch('atlas-data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(d=>{
   D=d;free=freeRect();layoutDie();stats();panels();
   $('legend').innerHTML=D.fam.map((n,f)=>`<li><i style="background:${m1(f)}"></i>${esc(n)}</li>`).join('');
-  $('src').innerHTML=`Snapshot of BNB Chain block ${D.meta.block}, ${esc(D.meta.time.replace('T',' ').slice(0,16))} UTC. Circuits and their current owners are read from the circuit contracts; the board comes from the public mirror <a href="https://github.com/ddgsdde/tap" target="_blank" rel="noopener">ddgsdde/tap</a>. Earnings assume ${fmt(D.meta.totalVerifWeight)} total verified weight${D.meta.bemUsd?' and $'+D.meta.bemUsd+' per BEM':''}.`;
+  $('src').innerHTML=`Snapshot of BNB Chain block ${D.meta.block}, ${esc(D.meta.time.replace('T',' ').slice(0,16))} UTC. Champions, circuits and owners are read straight from the TapeOut contracts; the task list comes from tapeout.net. Earnings assume ${fmt(D.meta.totalVerifWeight)} total verified weight${D.meta.bemUsd?' and $'+D.meta.bemUsd+' per BEM':''}.`;
   select(blocks.find(b=>b.t.id===61)||blocks[0],false);resize();kick();
 }).catch(()=>{unit.innerHTML='<div class="u-head"><p class="eyebrow">Reading the board</p><h2>The circuit data did not load</h2><p class="meta">Reload the page to try again.</p></div>';});
 })();
