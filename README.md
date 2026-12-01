@@ -23,23 +23,29 @@ seconds and the signal ripples through the NAND gates from left to right.
 Needs Python 3, nothing else.
 
 ```
-python3 tools/preview.py
+python3 -m http.server 8000
 ```
 
-Then open http://127.0.0.1:8000. `index.html` is a page fragment, so open it through this script
-rather than directly from disk.
+Then open http://127.0.0.1:8000. Locally the page reads the snapshot file `atlas-data.json`.
 
 ## Refresh the data
 
-`atlas-data.json` is a snapshot of one block of BNB Chain. To rebuild it from the chain:
-
 ```
-python3 build_data.py 8.57
+python3 build_data.py
 ```
 
-The argument is the BEM price in USD, used only for the dollar figure next to daily earnings.
+This reads the board from the chain (about two seconds) and rewrites `atlas-data.json`.
+
+## Hosting
+
+The repository deploys on Vercel as it is: static files plus one serverless function,
+`api/atlas.py`, which builds a fresh snapshot. Its response is cached at the edge for ten
+minutes, so the page shows data that is at most ten minutes old without anyone rebuilding it.
+On any other static host the page falls back to `atlas-data.json`.
 
 ## Where the data comes from
+
+Everything is read from BNB Chain, with every call pinned to one block so a snapshot is consistent.
 
 | What | Source |
 |---|---|
@@ -47,18 +53,20 @@ The argument is the BEM price in USD, used only for the dollar figure next to da
 | Circuits (netlists) | `netlist(uint256)` on the TapeOut and Behemoth circuit contracts |
 | Current owners | `ownerOf(uint256)` on the same contracts |
 | Counterexamples on vacant blocks | `ceCount` on the mining contract |
-| Task list, total mining weight | tapeout.net |
-
-Every contract call is pinned to one block, so a snapshot is consistent.
+| Total mining weight | `totalVerifWeight` on the mining contract |
+| BEM price | the PancakeSwap v3 USDT/BEM pool |
+| Task list | `tasks.json`, static: the task bank is frozen on chain |
 
 Earnings are an estimate: block weight divided by total verified weight, times 7,200 BEM mined a day.
 
 ## Files
 
 - `index.html` — the page: layout, the circuit simulator and the canvas renderer, no dependencies.
-- `atlas-data.json` — the snapshot the page loads.
-- `build_data.py` — rebuilds the snapshot from the chain.
+- `atlas-data.json` — the snapshot shipped with the page.
+- `build_data.py` — builds a snapshot from the chain; standard library only.
+- `api/atlas.py`, `vercel.json` — the live endpoint for Vercel.
+- `tasks.json` — the 267 tasks with English names; `tools/make_tasks.py` regenerates it.
 - `proofs.json` — results of our exhaustive searches: for which tasks nothing cheaper exists, and in what sense.
-- `tools/preview.py` — local server.
+- `og.png` — the picture shown when the link is shared.
 
 This is an independent community project and is not affiliated with the TapeOut team.
