@@ -1134,6 +1134,17 @@ $('l-en').onclick=()=>setLang('en',true);$('l-zh').onclick=()=>setLang('zh',true
 {let saved=null;try{saved=localStorage.getItem('atlas-lang');}catch(e){}
   const inLink=(/(?:^#|\/)(zh|en)(?:\/|$)/.exec(location.hash.toLowerCase())||[])[1];
   setLang(inLink||saved||(/^zh/i.test(navigator.language||'')?'zh':'en'),!!inLink);}
+// Visit counter: Vercel Web Analytics, served from the site's own address, no cookies. Exactly one page view per visit is sent, by hand:
+// selecting things rewrites the address and must not count as a visit. The view is labelled by what the link opened (/block/061, /wallet,
+// /owners, /vacant, /searched, or / for the plain page), with /zh in front for the Chinese interface. Wallet addresses are never sent.
+// Only on the site itself: a copy elsewhere or a local run has no such endpoint.
+if(/(^|\.)tapeout-atlas\.online$|\.vercel\.app$/.test(location.hostname)){
+  const seg=location.hash.slice(1).toLowerCase().split('/'),id=seg.find(p=>/^\d{1,3}$/.test(p)),pre=lang==='zh'?'/zh':'';
+  const what=seg.some(p=>/^0x[0-9a-f]{40}$/.test(p))?'/wallet':id?'/block/'+id.padStart(3,'0'):['vacant','searched','owners'].map(k=>seg.includes(k)?'/'+k:'').join('').split('/').slice(0,2).join('/');
+  window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};
+  window.va('pageview',{path:pre+what||'/',route:pre+(what.startsWith('/block')?'/block/[id]':what)||'/'});
+  const tag=document.createElement('script');tag.defer=true;tag.src='/_vercel/insights/script.js';tag.dataset.disableAutoTrack='1';document.head.appendChild(tag);
+}
 const ago=t=>{const m=Math.max(0,Math.round((Date.now()/1000-t)/60));return m<2?L('just now'):m<120?L('{0} minutes ago',m):m<2880?L('{0} hours ago',Math.round(m/60)):L('{0} days ago',Math.round(m/1440));};
 load().then(d=>{
   D=d;free=freeRect();layoutDie();stats();panels();

@@ -73,6 +73,9 @@ The repository deploys on Vercel as it is: static files plus one serverless func
 minutes, so the page shows data that is at most ten minutes old without anyone rebuilding it.
 On any other static host the page falls back to `atlas-data.json`.
 
+Visits are counted with Vercel Web Analytics: no cookies, served from the site's own address, and only on the site itself.
+One page view is sent per visit, labelled by what the link opened (`/block/061`, `/wallet`, `/owners`…), never with a wallet address.
+
 ## Where the data comes from
 
 Everything is read from BNB Chain, with every call pinned to one block so a snapshot is consistent.
