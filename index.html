@@ -177,8 +177,13 @@ h2{margin:calc(4*var(--u)) 0 0;font-family:var(--display);font-weight:800;font-s
 .u-side{display:flex;flex-direction:column;gap:calc(10*var(--u))}
 .feed{border:1px solid var(--stroke);border-radius:calc(4*var(--u));background:var(--well)}
 .feed-h{display:flex;align-items:center;gap:calc(10*var(--u));padding:calc(7*var(--u)) calc(12*var(--u));border-bottom:1px solid var(--stroke);font-family:var(--display);font-weight:700;font-size:calc(14.5*var(--u));letter-spacing:.1em;text-transform:uppercase}
-.feed-h .chip{margin-left:auto;border:0;color:#fff;background:var(--accent);padding:1px calc(8*var(--u)) 1px calc(7*var(--u));font-size:max(calc(9.5*var(--u)),calc(12.5*var(--u)))}
+.feed-h .fr{margin-left:auto;display:flex;gap:calc(6*var(--u))}
+.feed-h .chip{border:1px solid transparent;cursor:pointer;color:#fff;background:var(--accent);padding:1px calc(8*var(--u)) 1px calc(7*var(--u));font-size:max(calc(9.5*var(--u)),calc(12.5*var(--u)))}
 .feed-h .chip::before{content:"";display:inline-block;width:calc(6*var(--u));height:calc(6*var(--u));border-radius:50%;background:#fff;margin-right:calc(6*var(--u));vertical-align:1px;animation:blink 1.6s steps(2,jump-none) infinite}
+/* the circuit is on the viewer's own inputs: the Live chip turns into the way back, Step ticks a clocked circuit once */
+.feed-h .chip[aria-pressed="false"],.feed-h .chip.step{background:var(--raised);border-color:var(--stroke-2);color:var(--text)}
+.feed-h .chip[aria-pressed="false"]::before,.feed-h .chip.step::before{display:none}
+.feed-h .chip:hover{border-color:var(--text)}
 @keyframes blink{50%{opacity:.25}}
 .io{display:grid;grid-template-columns:calc(30*var(--u)) minmax(0,1fr);gap:calc(10*var(--u));align-items:start;padding:calc(8*var(--u)) calc(12*var(--u))}
 .io+.io{border-top:1px solid var(--stroke)}
@@ -187,6 +192,20 @@ h2{margin:calc(4*var(--u)) 0 0;font-family:var(--display);font-weight:800;font-s
 .leds i{width:calc(8*var(--u));height:calc(12*var(--u));border-radius:1px;transform:skewX(-14deg);background:#232941;transition:background .12s,box-shadow .12s}
 .leds i.g{margin-left:calc(7*var(--u))}
 .leds i.on{background:var(--hot);box-shadow:0 0 calc(8*var(--u)) color-mix(in srgb,var(--hot) 75%,transparent)}
+.leds.mid i{width:calc(9*var(--u));height:calc(14*var(--u))}.leds.big i{width:calc(14*var(--u));height:calc(17*var(--u))}
+/* input lamps are switches: each one flips a bit */
+.leds.set i{position:relative;cursor:pointer}
+.leds.set i::after{content:"";position:absolute;inset:calc(-5*var(--u)) calc(-2*var(--u))}
+.leds.set i:hover{outline:1px solid var(--text);outline-offset:1px}
+/* the same inputs and outputs read as numbers, where the circuit itself confirms the reading */
+.eq{display:flex;flex-wrap:wrap;align-items:center;gap:calc(5*var(--u)) calc(7*var(--u));padding:calc(8*var(--u)) calc(12*var(--u));border-top:1px solid var(--stroke);
+  font-family:var(--display);font-weight:700;font-size:calc(21*var(--u));line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.eq input{width:calc(var(--d)*1.18ch + calc(18*var(--u)));height:calc(30*var(--u));padding:0 calc(5*var(--u));border:1px solid var(--stroke-2);border-radius:calc(4*var(--u));background:var(--bg);font:inherit;text-align:center}
+.eq input:hover{border-color:var(--muted)}.eq input:focus{border-color:var(--hot);outline:none}
+.eq span{color:var(--muted)}
+.eq b{font-weight:800;font-style:italic;color:var(--hot)}
+.eq small{font-family:var(--body);font-weight:500;font-size:max(calc(9.5*var(--u)),calc(12*var(--u)));color:var(--faint);white-space:normal}
+.try{margin:0;padding:calc(7*var(--u)) calc(12*var(--u));border-top:1px solid var(--stroke);font-size:max(calc(9.5*var(--u)),calc(12*var(--u)));color:var(--faint)}
 .acts{display:flex;gap:calc(8*var(--u))}
 .acts .btn{flex:1 1 0;padding:0 calc(10*var(--u))}
 .floor{grid-column:1/-1;margin:0;padding:calc(8*var(--u)) calc(12*var(--u));border-left:3px solid var(--ok);border-radius:0 calc(4*var(--u)) calc(4*var(--u)) 0;background:color-mix(in srgb,var(--ok) 7%,transparent);font-size:max(calc(9.5*var(--u)),calc(12.5*var(--u)));color:var(--muted)}
@@ -357,6 +376,66 @@ const Core=(()=>{
   return {buildCircuit,makeSim,stepSim,squarify,hash};
 })();
 /*CORE-END*/
+
+// Readings: ways to read a block's inputs and outputs as numbers, so a viewer can type 13 × 17 instead of flipping bits.
+// Nothing is taken from a task's name: a reading is offered only if the champion's own circuit agrees with it on every test input.
+// Bit i of a field is input (offset + i); the output word is read the same way, lowest bit first.
+const Readings=(()=>{
+  const ones=x=>{let k=0;for(;x;x=Math.floor(x/2))k+=x%2;return k;};
+  const bitw=(a,b,f,n)=>{let r=0;for(let i=0;i<n;i++){r+=(f(a%2,b%2)&1)*2**i;a=Math.floor(a/2);b=Math.floor(b/2);}return r;};
+  const inf=s=>[0,' '+s+' ',1],call=s=>[s+'(',0,', ',1,')'];
+  // two operands: [parts (text and operand numbers), f(a, b, bits), kind, note]   kind: 0 a number, 1 may go below zero, 2 yes or no
+  const B=[[inf('+'),(a,b)=>a+b,0],[inf('−'),(a,b)=>a-b,1],[inf('×'),(a,b)=>a*b,0],
+    [call('max'),(a,b)=>Math.max(a,b),0],[call('min'),(a,b)=>Math.min(a,b),0],[call('average'),(a,b)=>Math.floor((a+b)/2),0],
+    [inf('AND'),(a,b,n)=>bitw(a,b,(p,q)=>p&q,n),0],[inf('OR'),(a,b,n)=>bitw(a,b,(p,q)=>p|q,n),0],[inf('XOR'),(a,b,n)=>bitw(a,b,(p,q)=>p^q,n),0],
+    [inf('NAND'),(a,b,n)=>bitw(a,b,(p,q)=>~(p&q),n),0],[inf('NOR'),(a,b,n)=>bitw(a,b,(p,q)=>~(p|q),n),0],[inf('XNOR'),(a,b,n)=>bitw(a,b,(p,q)=>~(p^q),n),0],
+    [inf('+'),(a,b,n)=>Math.min(a+b,2**n-1),0,(a,b,n)=>a+b>2**n-1?'capped at '+(2**n-1):''],[inf('−'),(a,b)=>Math.max(a-b,0),0,(a,b)=>a<b?'floored at 0':''],
+    [inf('>'),(a,b)=>+(a>b),2],[inf('='),(a,b)=>+(a===b),2]];
+  // one operand: [parts, f(x), may wrap around]
+  const post=(s,f,w)=>[[0,s],f,w],U=[post(' + 1',x=>x+1,1),post(' + 3',x=>x+3),post(' + 5',x=>x+5),post(' + 7',x=>x+7),
+    post(' × 3',x=>x*3),post(' × 5',x=>x*5),post(' × 6',x=>x*6),post(' × 7',x=>x*7),post(' × 9',x=>x*9),post(' × 10',x=>x*10),
+    post('²',x=>x*x),post('³',x=>x*x*x),
+    post(' ÷ 3',x=>Math.floor(x/3)),post(' ÷ 5',x=>Math.floor(x/5)),post(' ÷ 6',x=>Math.floor(x/6)),post(' ÷ 7',x=>Math.floor(x/7)),
+    post(' mod 3',x=>x%3),post(' mod 5',x=>x%5),post(' mod 6',x=>x%6),post(' mod 7',x=>x%7),
+    [['−',0],x=>-x,1],[['√',0],x=>Math.floor(Math.sqrt(x))],[['log₂ ',0],x=>x?Math.floor(Math.log2(x)):null],[['ones in ',0],x=>ones(x)]];
+  function candidates(n,m){
+    const out=[],h=n>>1;
+    const two=(la,lb,cin)=>{for(const [parts,fn,kind,note] of B){
+      const pm=parts[1]===' + '||parts[1]===' − ';
+      if(cin&&(note||!pm))continue;                         // a third, 1-bit input only makes sense as a carry or a borrow
+      if(kind===2?m!==1:m<2)continue;
+      if(Math.min(la,lb)<2&&!(pm&&kind!==2))continue;       // 1-bit operands: only adding and subtracting reads as arithmetic
+      const f=[[0,la],[la,lb]];if(cin)f.push([la+lb,1]);
+      out.push({f,parts:cin?[...parts,parts[1],2]:parts,fn:v=>{const r=fn(v[0],v[1],la);return cin?(parts[1]===' + '?r+v[2]:r-v[2]):r;},wrap:kind===1,kind,note:note&&(v=>note(v[0],v[1],la))});}};
+    if(n>=2&&n%2===0)two(h,h,0);
+    if(n>=3&&n%2===1)two(h,h,1);
+    for(const [la,lb] of [[16,8],[8,4]])if(la+lb===n)two(la,lb,0);
+    // three outputs that say which of A < B, A = B, A > B holds, in any order
+    if(m===3&&n%2===0)for(const p of [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]])out.push({f:[[0,h],[h,h]],parts:[0,'?',1],fn:v=>2**p[v[0]<v[1]?0:v[0]===v[1]?1:2],rel:p});
+    if(m>=2)for(const [parts,fn,wrap] of U)if(n>=3||parts[1]===' + 1')out.push({f:[[0,n]],parts,fn:v=>fn(v[0]),wrap});
+    return out;
+  }
+  const field=(bits,off,len)=>{let x=0;for(let j=0;j<len;j++)x+=bits[off+j]*2**j;return x;};
+  // vecs: [[input bits, output bits], ...] measured on the circuit. The first reading the circuit agrees with everywhere, or null.
+  function find(n,m,vecs){
+    const M=2**m;
+    for(const c of candidates(n,m)){let ok=true,seen=0;
+      for(const [inp,out] of vecs){const r=c.fn(c.f.map(([o,l])=>field(inp,o,l)));if(r===null)continue;seen++;
+        if(c.wrap?((r%M)+M)%M!==field(out,0,m):r!==field(out,0,m)){ok=false;break;}}
+      if(ok&&seen*4>=vecs.length*3)return c;}
+    return null;
+  }
+  // The right-hand side for the values now on the circuit. The answer shown is always the circuit's own output.
+  function result(c,vals,outBits,m){
+    const got=field(outBits,0,m),M=2**m,r=c.fn(vals);
+    if(c.rel){const i=c.rel.indexOf(Math.log2(got));return i>=0?'<=>'[i]:'?';}
+    if(c.kind===2)return got?'yes':'no';
+    if(r===null)return String(got);
+    if(((r%M)+M)%M!==got)return got+' (expected '+r+')';
+    return r<0&&c.kind===1?'−'+(-r):r!==got?got+' (mod '+M+')':String(got);
+  }
+  return {find,field,result};
+})();
 
 (()=>{
 const $=id=>document.getElementById(id),root=document.documentElement;
@@ -558,13 +637,48 @@ function tick(now){
 
 function hit(px,py){const wx=(px-view.x)/view.k,wy=(py-view.y)/view.k;for(const b of blocks){const [x,y,w,h]=b.rect;if(wx>=x&&wx<=x+w&&wy>=y&&wy<=y+h)return b;}return null;}
 // One lamp per bit, most significant first, grouped in fours.
-function lamps(el,n){el.textContent='';for(let i=n-1;i>=0;i--){const s=document.createElement('i');if((i+1)%4===0&&i!==n-1)s.className='g';el.appendChild(s);}}
+function lamps(el,n,set){el.textContent='';el.classList.add(...(n<=8?['big']:n<=16?['mid']:[]),...(set?['set']:[]));
+  for(let i=n-1;i>=0;i--){const s=document.createElement('i');if((i+1)%4===0&&i!==n-1)s.className='g';
+    if(set){s.dataset.b=i;s.tabIndex=0;s.setAttribute('role','switch');s.setAttribute('aria-label','Input bit '+i);}el.appendChild(s);}}
 function light(el,v,from,n){const k=el.children;for(let j=0;j<k.length;j++)k[j].classList.toggle('on',!!v[from+n-1-j]);}
 function readout(){
   const b=sel;if(!b)return;const c=b.circ[board],sim=b.sim[board],li=$('led-in'),lo=$('led-out');if(!c||!lo)return;
-  if(c.nIn)light(li,sim.val,2,c.nIn);else li.textContent='clock tick '+sim.step;
+  const inp=sim.manual?sim.inp:sim.val.subarray(2,2+c.nIn);
+  if(c.nIn){light(li,inp,0,c.nIn);if(sim.manual)for(const k of li.children)k.setAttribute('aria-checked',k.classList.contains('on'));}else li.textContent='clock tick '+sim.step;
   light(lo,sim.val,c.S-c.nOut,c.nOut);
+  const rd=c.reading,eq=$('eq');
+  if(rd&&eq){const v=rd.f.map(([o,l])=>Readings.field(inp,o,l));
+    for(const el of eq.querySelectorAll('input'))if(document.activeElement!==el)el.value=v[+el.dataset.f];
+    $('eq-r').textContent=Readings.result(rd,v,sim.val.subarray(c.S-c.nOut),c.nOut);$('eq-n').textContent=rd.note?rd.note(v):'';}
 }
+// Driving a block by hand. Any block can be taken off its random inputs: flip the input lamps, or type numbers where the block has a reading.
+// A combinational circuit answers at once; a clocked one waits for Step. Only the selected block is ever held.
+const simOf=b=>b.sim[board],clocked=b=>b.t.kind==='seq';
+function readingOf(b){
+  const c=b.circ[board];if(!c)return null;
+  if(c.reading===undefined){c.reading=null;
+    if(!clocked(b)&&c.nIn>=2){const sim=Core.makeSim(c),n=c.nIn,all=n<=10,N=all?1<<n:400,vecs=[];
+      for(let k=0;k<N;k++){const inp=new Uint8Array(n);for(let j=0;j<n;j++)inp[j]=all?(k>>j)&1:k<2?k:Math.random()<0.5?1:0;
+        Core.stepSim(c,sim,inp);vecs.push([inp,sim.val.slice(c.S-c.nOut)]);}
+      c.reading=Readings.find(n,c.nOut,vecs);}}
+  return c.reading;
+}
+function hold(b){const s=simOf(b);if(!s||s.manual)return;s.manual=true;s.inp=s.val.slice(2,2+b.circ[board].nIn);s.next=Infinity;}
+function release(b){for(const k in b.sim){const s=b.sim[k];if(s&&s.manual){s.manual=false;s.next=0;}}}
+function drive(b,inp){
+  const s=simOf(b),c=b.circ[board];if(!s)return;hold(b);if(inp)s.inp=inp;
+  if(!clocked(b)){Core.stepSim(c,s,s.inp);s.t0=reduce?-1e9:performance.now();}
+  feed();readout();sync();kick();
+}
+function clock(b){const s=simOf(b);if(!s)return;hold(b);Core.stepSim(b.circ[board],s,s.inp);s.t0=reduce?-1e9:performance.now();feed();readout();sync();kick();}
+// Run the ripple again from all-zero inputs, e.g. once the camera has arrived at a block opened from a link.
+function pulse(b){const s=simOf(b),c=b.circ[board];if(!s||!s.manual||clocked(b)||reduce)return;Core.stepSim(c,s,new Uint8Array(c.nIn));Core.stepSim(c,s,s.inp);s.t0=performance.now();kick();}
+function feed(){
+  const s=sel&&simOf(sel),lv=$('lv');if(!s||!lv)return;const m=!!s.manual;
+  $('fd-t').textContent=m?'Your inputs':'Live signals';lv.textContent=m?'Back to live':'Live';lv.setAttribute('aria-pressed',!m);
+}
+const hexOf=bits=>{let h='';for(let i=0;i<bits.length;i+=4){let v=0;for(let j=0;j<4&&i+j<bits.length;j++)v|=bits[i+j]<<j;h=v.toString(16)+h;}return h.replace(/^0+(?=.)/,'');};
+const bitsOf=(hex,n)=>{const out=new Uint8Array(n);for(let i=0;i<n;i++)out[i]=(parseInt(hex[hex.length-1-(i>>2)]||'0',16)>>(i&3))&1;return out;};
 // Per board: block ranking, the champions (current holders of the circuit NFTs), the latest takeovers, and maxima for the stat bars.
 function stats(){
   for(const key in D.boards){const B=D.boards[key],rows=[];let g=0;
@@ -581,6 +695,7 @@ const FLOOR={proved:['Proven optimal','No cheaper circuit exists at any depth: f
   gates:['Searched to the floor','Every circuit shape was searched: no circuit with fewer gates exists at this depth or shallower. Run of Oct 2026.'],
   model:['Searched to the floor','An exhaustive solver run found no cheaper circuit for this task within its search model. Run of Oct–Nov 2026.']};
 function select(b,zoom){
+  if(sel&&sel!==b)release(sel);
   sel=b;dirty=true;if(!b)return;sync();circuitOf(b);const t=b.t,B=D.boards[board],st=S[board],r=st.by.get(b),fam=D.fam[t.fam];
   const head=`<p class="eyebrow">Block ${String(t.id).padStart(3,'0')} · ${esc(fam)}<button type="button" class="lnk" id="cp" title="Copy a link that opens the map exactly like this"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6.8 9.2a3 3 0 0 0 4.2 0l2.2-2.2a3 3 0 0 0-4.2-4.2l-.9.9"/><path d="M9.2 6.8a3 3 0 0 0-4.2 0L2.8 9a3 3 0 0 0 4.2 4.2l.9-.9"/></svg>Copy link</button></p><h2>${esc(t.en)}</h2><p class="meta">${t.kind==='seq'?'Sequential, clocked':'Combinational'} · ${t.nIn} input${t.nIn===1?'':'s'}, ${t.nOut} output${t.nOut===1?'':'s'}</p>`;
   const stat=(k,v,p,hi)=>`<li${hi?' class="hi"':''}><span class="k">${k}</span><b class="v">${v}</b><i class="bar" style="--p:${p.toFixed(3)}"></i></li>`;
@@ -594,6 +709,7 @@ function select(b,zoom){
         <div class="u-side"><p class="note">These figures assume the circuit that holds this task on ${esc(O.label)}: #${os.cid}, ${os.g} gates, depth ${os.d}, cost ${fmt(os.C)}.</p>
         <div class="acts"><button type="button" class="btn primary" id="zb">Zoom in</button><button type="button" class="btn" id="ob">See it on ${esc(O.label)}</button></div></div>`;}
     unit.innerHTML=h;const zb=$('zb');if(zb)zb.onclick=()=>{zoomTo(b);kick();};const ob=$('ob');if(ob)ob.onclick=()=>{setBoard(ok);kick();};if(zoom)zoomTo(b);return;}
+  const c=b.circ[board],rd=readingOf(b),dg=l=>String(2**l-1).length;
   const s=r.s,h=st.hby.get(s.own),pct=r.rank/st.n,tier=pct<=0.03?'legendary':pct<=0.15?'epic':pct<=0.45?'rare':'common',usd=D.meta.bemUsd?r.day*D.meta.bemUsd:null;
   unit.innerHTML=`<div class="u-head"><div class="chips"><span class="chip tier" data-tier="${tier}">${tier}</span><span class="chip">#${r.rank} of ${st.n} by weight</span>${s.floor?`<span class="chip mk" data-k="${s.floor}">${s.floor==='proved'?'Proven optimal':'Searched'}</span>`:''}</div>${head}
       <dl class="who"><dt>Champion</dt><dd><i class="sw" style="background:${h.col}"></i><a href="https://bscscan.com/address/${s.own}" target="_blank" rel="noopener">${short(s.own)}</a></dd>
@@ -607,11 +723,13 @@ function select(b,zoom){
       ${stat('Logic depth',`${s.d}<small>level${s.d===1?'':'s'}</small>`,s.d/st.maxD)}
       ${stat('Vs reference',r.ratio>=1.05?r.ratio.toFixed(r.ratio<10?1:0)+'×<small>cheaper</small>':'On par',lg(r.ratio,st.maxR))}
     </ul>
-    <div class="u-side"><div class="feed"><div class="feed-h">Live signals<span class="chip">Live</span></div>
-        <div class="io"><span>In</span><div class="leds" id="led-in"></div></div><div class="io"><span>Out</span><div class="leds" id="led-out"></div></div></div>
+    <div class="u-side"><div class="feed"><div class="feed-h"><span id="fd-t">Live signals</span><span class="fr">${clocked(b)?'<button type="button" class="chip step" id="stp" title="Tick the clock once">Step</button>':''}<button type="button" class="chip" id="lv" aria-pressed="true" title="Hold the inputs, or go back to random ones">Live</button></span></div>
+        <div class="io"><span>In</span><div class="leds" id="led-in"></div></div><div class="io"><span>Out</span><div class="leds" id="led-out"></div></div>
+        ${rd?`<div class="eq" id="eq">${rd.parts.map(p=>typeof p==='number'?`<input type="text" inputmode="numeric" autocomplete="off" data-f="${p}" aria-label="Number ${p+1}" maxlength="${dg(rd.f[p][1])}" style="--d:${dg(rd.f[p][1])}">`:p==='?'?'<b id="eq-r"></b>':`<span>${esc(p.trim())}</span>`).join('')}${rd.rel?'':`<span>${rd.kind===2?'→':'='}</span><b id="eq-r"></b>`}<small id="eq-n"></small></div>`
+          :`<p class="try">${c.nIn?(clocked(b)?'Click the In lamps to set the inputs, then Step to tick the clock yourself.':'Click the In lamps to set the inputs yourself.'):'Press Step to tick the clock yourself.'}</p>`}</div>
       <div class="acts"><button type="button" class="btn primary" id="zb">Zoom in</button><button type="button" class="btn" id="sp" aria-pressed="${spot===s.own}">Champion's blocks · ${h.n}</button></div></div>
     ${s.floor?`<p class="floor" data-k="${s.floor}"><b>${FLOOR[s.floor][0]}</b>${FLOOR[s.floor][1]}</p>`:''}`;
-  const c=b.circ[board];if(c.nIn)lamps($('led-in'),c.nIn);lamps($('led-out'),c.nOut);readout();
+  if(c.nIn)lamps($('led-in'),c.nIn,true);lamps($('led-out'),c.nOut);feed();readout();
   $('zb').onclick=()=>{zoomTo(b);kick();};$('sp').onclick=()=>{spotlight(s.own);kick();};if(zoom)zoomTo(b);
 }
 function panels(){
@@ -643,7 +761,8 @@ function setBoard(k){board=k;$('b-tapeout').setAttribute('aria-pressed',k==='tap
 
 // Links. The address bar mirrors what is on screen, so any view can be shared by copying it:
 //   #061 a block · #behemoth/061 the same block on the other processor · #0x… every block a wallet holds ·
-//   #vacant · #searched · #owners. Parts combine with slashes in any order, e.g. #behemoth/0x…/145.
+//   #vacant · #searched · #owners · #061/in-110d the block held on those inputs (hex, input 0 is the lowest bit).
+//   Parts combine with slashes in any order, e.g. #behemoth/0x…/145.
 // A link to a block alone flies the camera to it; a link to a set shows the whole map with the set lit.
 let live=false,toastT=0;
 const SETS={vacant:'vacant',searched:'floor'},isW=k=>!!k&&k.startsWith('0x');
@@ -654,6 +773,7 @@ function sync(){
   if(spot)p.push(spot==='floor'?'searched':spot);
   if(mode==='own'&&!isW(spot))p.push('owners');
   p.push(n);
+  const sm=simOf(sel);if(sm&&sm.manual&&!clocked(sel)&&sm.inp.length)p.push('in-'+hexOf(sm.inp));
   try{history.replaceState(null,'','#'+p.join('/'));}catch(e){}
   const h=isW(spot)&&S[board].hby.get(spot);
   document.title=(h?`${short(spot)} · ${h.n} block${h.n===1?'':'s'} on ${B.label}`:`${sel.t.en} · Block ${n}${board!=='tapeout'?' on '+B.label:''}`)+' — TapeOut Atlas';
@@ -662,7 +782,7 @@ function readHash(){
   let h='';try{h=decodeURIComponent(location.hash.slice(1)).toLowerCase();}catch(e){}
   const o={};let any=false;
   for(const p of h.split('/')){
-    if(D.boards[p])o.board=p;else if(/^\d{1,3}$/.test(p))o.id=+p;else if(/^0x[0-9a-f]{40}$/.test(p))o.spot=p;else if(SETS[p])o.spot=SETS[p];else if(p==='owners')o.own=true;else continue;
+    if(D.boards[p])o.board=p;else if(/^\d{1,3}$/.test(p))o.id=+p;else if(/^0x[0-9a-f]{40}$/.test(p))o.spot=p;else if(SETS[p])o.spot=SETS[p];else if(p==='owners')o.own=true;else if(/^in-[0-9a-f]{1,9}$/.test(p))o.inp=p.slice(3);else continue;
     any=true;}
   return any?o:null;
 }
@@ -677,6 +797,7 @@ function applyState(o){
   spot=null;$('q').value='';if(bd!==board)setBoard(bd);
   setMode(o.own||isW(sp)?'own':'circ');spot=sp;b=b||(sp&&topOf(sp))||sel;
   filter();panels();select(b,false);
+  const cc=b.circ[board];if(o.inp&&cc&&cc.nIn&&!clocked(b))drive(b,bitsOf(o.inp,cc.nIn));else release(b);
   live=true;sync();if(note)toast(note);
   return fly;
 }
@@ -686,7 +807,22 @@ function copyLink(){
     let ok=false;try{ok=document.execCommand('copy');}catch(e){}ta.remove();ok?done():toast('Copy the link from the address bar');};
   if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(url).then(done,old);else old();
 }
-unit.addEventListener('click',e=>{if(e.target.closest('#cp'))copyLink();});
+const flip=el=>{const s=simOf(sel);if(!s)return;hold(sel);const inp=s.inp.slice();inp[+el.dataset.b]^=1;drive(sel,inp);};
+unit.addEventListener('click',e=>{
+  if(e.target.closest('#cp'))return copyLink();
+  if(!sel||!simOf(sel))return;const l=e.target.closest('#led-in i');
+  if(l)flip(l);
+  else if(e.target.closest('#stp'))clock(sel);
+  else if(e.target.closest('#lv')){if(simOf(sel).manual)release(sel);else hold(sel);feed();readout();sync();kick();}
+});
+unit.addEventListener('keydown',e=>{const l=e.target.closest('#led-in i');if(l&&(e.key===' '||e.key==='Enter')){e.preventDefault();flip(l);}});
+// a number typed into the equation: clamp it to what the field can hold and put its bits on the inputs
+unit.addEventListener('input',e=>{
+  const el=e.target.closest('.eq input'),s=sel&&simOf(sel);if(!el||!s)return;const [off,len]=sel.circ[board].reading.f[+el.dataset.f],mx=2**len-1;
+  let v=parseInt(el.value.replace(/\D/g,''),10)||0;if(v>mx)v=mx;if(String(v)!==el.value&&el.value!=='')el.value=v;
+  hold(sel);const inp=s.inp.slice();for(let j=0;j<len;j++)inp[off+j]=Math.floor(v/2**j)%2;drive(sel,inp);
+});
+unit.addEventListener('focusout',e=>{if(e.target.closest('.eq input'))readout();});
 addEventListener('hashchange',()=>{if(!D)return;const o=readHash(),to=applyState(o);if(to)zoomTo(to);else if(o&&o.spot)$('fit').click();kick();});
 
 // pointer: drag to pan, pinch to zoom, click to select
@@ -748,7 +884,7 @@ load().then(d=>{
   select(blocks.find(b=>b.t.id===61)||blocks[0],false);
   // Opened from a link: restore it. A block link shows the whole chip first, then flies in.
   const to=applyState(readHash());live=true;resize();kick();
-  if(to)setTimeout(()=>{if(!touched){zoomTo(to,1300);kick();}},600);
+  if(to)setTimeout(()=>{if(!touched){zoomTo(to,1300);kick();setTimeout(()=>pulse(to),1350);}},600);
 }).catch(()=>{unit.innerHTML='<div class="u-head"><p class="eyebrow">Reading the board</p><h2>The circuit data did not load</h2><p class="meta">Reload the page to try again.</p></div>';});
 })();
 </script>

@@ -13,6 +13,10 @@ seconds and the signal ripples through the NAND gates from left to right.
   The Owners view recolours the map by wallet, and the leaderboard lights up everything one wallet holds.
 - **What a block is worth.** Mining weight, BEM earned a day, how long the champion has held it,
   and the cost a challenger has to beat (area × depth³).
+- **Your own inputs.** Click a block's input lamps, or type numbers where the block reads as arithmetic
+  (13 × 17 on the 8×8 multiplier), and watch the champion's circuit compute the answer. Clocked circuits can be
+  stepped one tick at a time. A reading such as "A × B" is never taken from the task's name: it is offered only
+  when the circuit itself agrees with it on every test input.
 - **Latest takeovers**, most recent first.
 - **Search marks.** A corner flag on blocks where an exhaustive solver run found no cheaper circuit.
   A gold flag means proven optimal at any depth. What exactly was searched for each task is in `proofs.json`.
@@ -30,6 +34,7 @@ or with the Copy link button next to the block's name.
 | `/#0x…` (a full address) | every block that wallet holds, lit on the whole map |
 | `/#vacant`, `/#searched` | the vacant blocks, or the ones with a search mark |
 | `/#owners` | the map coloured by wallet |
+| `/#061/in-110d` | block 61 held on your inputs (hex; input 0 is the lowest bit): here 13 × 17 |
 
 Parts combine with slashes in any order, for example `/#behemoth/0x…/145`.
 Pasting a full address into the search field does the same as a wallet link.
