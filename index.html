@@ -37,8 +37,10 @@
   --text:#f5f2ec; --muted:#aab1c8; --faint:#7b83a0;
   --accent:#f43f55; --accent-ink:#1a0409; --cool:#8fe6ff;
   --hot:#ffb04a; --hot-strong:#fff0c2; --ok:#8fe6ff; --gold:#ffb72e;
-  --display:'Barlow Condensed','Arial Narrow',sans-serif; --body:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;
-  --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+  /* The three typefaces are Latin only. Chinese text falls through to the reader's own system font; Latin letters and digits stay in Barlow. */
+  --cjk:'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans SC','Noto Sans CJK SC','Source Han Sans SC';
+  --display:'Barlow Condensed','Arial Narrow',var(--cjk),sans-serif; --body:'Barlow',var(--cjk),system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,var(--cjk),monospace;
   --u:clamp(.78px,min(.05128vw,.09174vh),1px);   /* one design pixel: the chrome is drawn for a 1950x1090 window and shrinks with it, down to 78 % */
   --side-w:calc(320*var(--u)); --top-h:calc(60*var(--u));
   --gut-l:max(calc(16*var(--u)),env(safe-area-inset-left,0px)); --gut-r:max(calc(16*var(--u)),env(safe-area-inset-right,0px));
@@ -228,6 +230,15 @@ h2{margin:calc(4*var(--u)) 0 0;font-family:var(--display);font-weight:800;font-s
 .sh-row .note{margin:0 0 0 auto;text-align:right;flex:1 1 calc(220*var(--u))}
 .sh-box .btn:disabled{opacity:.45;cursor:default}
 
+/* ---------- Chinese: system glyphs need more leading, less tracking, no fake slant and a larger smallest size ---------- */
+:lang(zh) h2{line-height:1.1;letter-spacing:.02em}
+:lang(zh) .eyebrow,:lang(zh) .chip,:lang(zh) .stats .k,:lang(zh) .ct span,:lang(zh) .hint,:lang(zh) .feed-h,:lang(zh) .seg button,:lang(zh) .btn,:lang(zh) .io>span,:lang(zh) .lnk,:lang(zh) .floor b{letter-spacing:.04em}
+:lang(zh) .note,:lang(zh) .legend li,:lang(zh) .rank .nm small,:lang(zh) .floor,:lang(zh) .try,:lang(zh) .u-side .note,:lang(zh) .io>span,:lang(zh) .eq small,:lang(zh) .credit,:lang(zh) #tip small{font-size:max(11.5px,calc(12.5*var(--u)))}
+:lang(zh) .wm span{letter-spacing:.08em}
+:lang(zh) .io{grid-template-columns:auto minmax(0,1fr)}:lang(zh) .io>span{white-space:nowrap}
+:lang(zh) #takes button{grid-template-columns:auto minmax(0,1fr) auto}:lang(zh) #takes .n{font-size:calc(17*var(--u));white-space:nowrap}
+.seg.lang button{padding-inline:calc(11*var(--u))}
+
 @media (max-width:1380px){.hint{display:none}}
 @media (max-width:1180px){#unit{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}.u-side{grid-column:1/-1;flex-direction:row;align-items:stretch}.feed{flex:1 1 0}.acts{flex:0 0 calc(200*var(--u));flex-direction:column}}
 @media (max-width:900px){
@@ -257,7 +268,7 @@ h2{margin:calc(4*var(--u)) 0 0;font-family:var(--display);font-weight:800;font-s
 <body>
 <div class="app" id="app">
   <main class="stage" id="stage">
-    <canvas id="die" tabindex="0" aria-label="Interactive map of 267 circuits laid out as one chip. Use the search field to find a circuit; its details appear in the champion panel."></canvas>
+    <canvas id="die" tabindex="0" data-la="aria-label" aria-label="Interactive map of 267 circuits laid out as one chip. Use the search field to find a circuit; its details appear in the champion panel."></canvas>
     <div id="tip" hidden></div>
   </main>
   <div id="toast" role="status" hidden></div>
@@ -268,77 +279,78 @@ h2{margin:calc(4*var(--u)) 0 0;font-family:var(--display);font-weight:800;font-s
         <rect x="6.5" y="6.5" width="19" height="19" rx="2"/><rect x="12" y="12" width="8" height="8" fill="currentColor" stroke="none"/>
         <path d="M11 2.5v4M16 2.5v4M21 2.5v4M11 25.5v4M16 25.5v4M21 25.5v4M2.5 11h4M2.5 16h4M2.5 21h4M25.5 11h4M25.5 16h4M25.5 21h4"/>
       </svg>
-      <div class="wm"><strong>TapeOut <em>Atlas</em></strong><span>Proof-of-Design board · BNB Chain</span></div>
+      <div class="wm"><strong>TapeOut <em>Atlas</em></strong><span data-l>Proof-of-Design board · BNB Chain</span></div>
     </div>
-    <div class="seg" role="group" aria-label="Processor">
+    <div class="seg" role="group" data-la="aria-label" aria-label="Processor">
       <button type="button" id="b-tapeout" aria-pressed="true">TapeOut<i>×1</i></button>
       <button type="button" id="b-behemoth" aria-pressed="false">Behemoth<i>×6</i></button>
     </div>
     <div class="tools">
-      <div class="seg" role="group" aria-label="Map colouring">
-        <button type="button" id="m-circ" aria-pressed="true">Circuits</button>
-        <button type="button" id="m-own" aria-pressed="false">Owners</button>
+      <div class="seg" role="group" data-la="aria-label" aria-label="Map colouring">
+        <button type="button" id="m-circ" aria-pressed="true" data-l>Circuits</button>
+        <button type="button" id="m-own" aria-pressed="false" data-l>Owners</button>
       </div>
       <label class="search"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="M13.5 13.5 17 17"/></svg>
-        <span class="vh">Find a circuit or a wallet</span><input id="q" type="search" placeholder="Circuit or wallet" autocomplete="off" spellcheck="false"></label>
-      <button type="button" class="btn" id="fit">Whole map</button>
+        <span class="vh" data-l>Find a circuit or a wallet</span><input id="q" type="search" data-la="placeholder" placeholder="Circuit or wallet" autocomplete="off" spellcheck="false"></label>
+      <button type="button" class="btn" id="fit" data-l>Whole map</button>
+      <div class="seg lang" role="group" data-la="aria-label" aria-label="Language"><button type="button" id="l-en" aria-pressed="true" lang="en">EN</button><button type="button" id="l-zh" aria-pressed="false" lang="zh-CN">中文</button></div>
     </div>
   </header>
 
   <div class="status" id="status">
-    <div class="ct"><b id="c-n">267</b><span>blocks</span></div>
-    <div class="ct"><b id="c-h">—</b><span>champions</span></div>
-    <div class="ct"><b id="c-g">—</b><span>gates</span></div>
-    <div class="ct"><b>7,200</b><span>BEM a day</span></div>
-    <button type="button" class="ct ctb" id="c-fw" aria-pressed="false" hidden><b id="c-f">0</b><span>searched</span></button>
-    <button type="button" class="ct ctb" id="c-vw" aria-pressed="false" hidden><b id="c-v">0</b><span>vacant</span></button>
-    <p class="hint"><kbd>Scroll</kbd>zoom<kbd>Drag</kbd>move<kbd>Click</kbd>select</p>
-    <div class="zoom"><button type="button" class="btn" id="zout" aria-label="Zoom out">−</button><button type="button" class="btn" id="zin" aria-label="Zoom in">+</button></div>
+    <div class="ct"><b id="c-n">267</b><span data-l>blocks</span></div>
+    <div class="ct"><b id="c-h">—</b><span data-l>champions</span></div>
+    <div class="ct"><b id="c-g">—</b><span data-l>gates</span></div>
+    <div class="ct"><b>7,200</b><span data-l>BEM a day</span></div>
+    <button type="button" class="ct ctb" id="c-fw" aria-pressed="false" hidden><b id="c-f">0</b><span data-l>searched</span></button>
+    <button type="button" class="ct ctb" id="c-vw" aria-pressed="false" hidden><b id="c-v">0</b><span data-l>vacant</span></button>
+    <p class="hint" data-l="@hint"><kbd>Scroll</kbd>zoom<kbd>Drag</kbd>move<kbd>Click</kbd>select</p>
+    <div class="zoom"><button type="button" class="btn" id="zout" data-la="aria-label" aria-label="Zoom out">−</button><button type="button" class="btn" id="zin" data-la="aria-label" aria-label="Zoom in">+</button></div>
   </div>
 
   <section class="card" id="unit" aria-live="polite">
-    <div class="u-head"><p class="eyebrow">Reading the board</p><h2>Loading 533 circuits</h2>
-    <p class="meta">Each block is one task. Whoever submits the cheapest circuit for it holds the block and its mining reward.</p></div>
+    <div class="u-head"><p class="eyebrow" data-l>Reading the board</p><h2 data-l>Loading 533 circuits</h2>
+    <p class="meta" data-l>Each block is one task. Whoever submits the cheapest circuit for it holds the block and its mining reward.</p></div>
   </section>
 
   <aside class="side" id="side">
     <section class="card">
-      <div class="card-h"><h3>Leaderboard</h3>
-        <div class="seg mini" role="group" aria-label="Leaderboard view"><button type="button" id="t-holders" aria-pressed="true">Champions</button><button type="button" id="t-blocks" aria-pressed="false">Blocks</button></div></div>
+      <div class="card-h"><h3 data-l>Leaderboard</h3>
+        <div class="seg mini" role="group" data-la="aria-label" aria-label="Leaderboard view"><button type="button" id="t-holders" aria-pressed="true" data-l>Champions</button><button type="button" id="t-blocks" aria-pressed="false" data-l>Blocks</button></div></div>
       <ol class="rank" id="rank"></ol>
       <p class="note" id="lbnote"></p>
     </section>
     <section class="card">
-      <h3>Latest takeovers</h3>
+      <h3 data-l>Latest takeovers</h3>
       <ol class="rank" id="takes"></ol>
     </section>
     <section class="card">
-      <h3>Reading the map</h3>
-      <ul class="legend" id="legend" aria-label="Block families"></ul>
-      <p class="note"><span class="sig"></span>A wire or gate carrying a 1. Inputs change every couple of seconds and the result ripples left to right.</p>
-      <p class="note"><span class="flag"></span><span class="flag g"></span>A corner flag: an exhaustive search found no cheaper circuit for this block. Gold means proven optimal at any depth.</p>
-      <p class="note"><span class="hatch"></span>A hatched block is vacant: nobody holds it.</p>
+      <h3 data-l>Reading the map</h3>
+      <ul class="legend" id="legend" data-la="aria-label" aria-label="Block families"></ul>
+      <p class="note" data-l="@sig"><span class="sig"></span>A wire or gate carrying a 1. Inputs change every couple of seconds and the result ripples left to right.</p>
+      <p class="note" data-l="@flag"><span class="flag"></span><span class="flag g"></span>A corner flag: an exhaustive search found no cheaper circuit for this block. Gold means proven optimal at any depth.</p>
+      <p class="note" data-l="@hatch"><span class="hatch"></span>A hatched block is vacant: nobody holds it.</p>
       <p class="note" id="src"></p>
     </section>
-    <p class="credit">Made for <a href="https://tapeout.net" target="_blank" rel="noopener">tapeout.net</a> users with love by <a href="https://x.com/Alex_TGH" target="_blank" rel="noopener">Alex Hovansky</a></p>
+    <p class="credit" data-l="@credit">Made for <a href="https://tapeout.net" target="_blank" rel="noopener">tapeout.net</a> users with love by <a href="https://x.com/Alex_TGH" target="_blank" rel="noopener">Alex Hovansky</a></p>
   </aside>
 </div>
 
 <div class="share" id="share" role="dialog" aria-modal="true" aria-labelledby="sh-t" hidden>
   <div class="card sh-box">
-    <div class="card-h"><h3 id="sh-t">Picture &amp; clip</h3>
-      <div class="seg mini" role="group" aria-label="What the card shows" id="sh-sub"><button type="button" id="sh-blk" aria-pressed="true">This block</button><button type="button" id="sh-brd" aria-pressed="false">Whole board</button></div>
-      <button type="button" class="btn" id="sh-x" aria-label="Close">×</button></div>
-    <canvas id="sh-cv" width="1280" height="720" aria-label="Preview of the card"></canvas>
+    <div class="card-h"><h3 id="sh-t" data-l>Picture &amp; clip</h3>
+      <div class="seg mini" role="group" data-la="aria-label" aria-label="What the card shows" id="sh-sub"><button type="button" id="sh-blk" aria-pressed="true" data-l>This block</button><button type="button" id="sh-brd" aria-pressed="false" data-l>Whole board</button></div>
+      <button type="button" class="btn" id="sh-x" data-la="aria-label" aria-label="Close">×</button></div>
+    <canvas id="sh-cv" width="1280" height="720" data-la="aria-label" aria-label="Preview of the card"></canvas>
     <video id="sh-vid" muted loop playsinline controls hidden></video>
     <div class="sh-bar" id="sh-bar" hidden><i></i></div>
     <div class="sh-row">
-      <button type="button" class="btn primary" id="sh-png">Save picture</button>
+      <button type="button" class="btn primary" id="sh-png" data-l>Save picture</button>
       <button type="button" class="btn" id="sh-rec">Record clip</button>
-      <button type="button" class="btn primary" id="sh-save" hidden>Save clip</button>
+      <button type="button" class="btn primary" id="sh-save" hidden data-l>Save clip</button>
       <button type="button" class="btn" id="sh-send" hidden>Share…</button>
-      <button type="button" class="btn" id="sh-again" hidden>Back</button>
-      <button type="button" class="btn" id="sh-link">Copy link</button>
+      <button type="button" class="btn" id="sh-again" hidden data-l>Back</button>
+      <button type="button" class="btn" id="sh-link" data-l>Copy link</button>
       <p class="note" id="sh-n" aria-live="polite"></p>
     </div>
   </div>
@@ -489,6 +501,57 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const fmt=n=>Math.round(n).toLocaleString('en-US');
 const short=a=>a.slice(0,6)+'…'+a.slice(-4);
 const narrow=()=>matchMedia('(max-width:900px)').matches;
+// Language. English is the source text; the Chinese is looked up by the English string, with {0} {1} standing for values.
+// Task names in Chinese are the protocol's own, as published by tapeout.net, and ship with the task list: they are not translated here.
+// Interface terms follow tapeout.net's Chinese interface: 榜首 for the champion's place, 算力 for weight, 设计成本, 反例, 空缺, 持有人, 参考实现.
+const ZH={
+  'Proof-of-Design board · BNB Chain':'Proof of Design 榜单 · BNB Chain','Circuits':'电路','Owners':'持有人','Find a circuit or a wallet':'搜索电路或钱包','Circuit or wallet':'电路或钱包','Whole map':'全图',
+  'blocks':'模块','champions':'持有人','gates':'门','BEM a day':'BEM/天','searched':'已穷举','vacant':'空缺','Zoom out':'缩小','Zoom in':'放大',
+  '@hint':'<kbd>滚轮</kbd>缩放<kbd>拖动</kbd>平移<kbd>点击</kbd>选择',
+  'Reading the board':'读取榜单中','Loading 533 circuits':'正在加载 533 个电路','Each block is one task. Whoever submits the cheapest circuit for it holds the block and its mining reward.':'每个模块对应一个任务。谁提交的电路成本最低，谁就占据榜首并获得该模块的挖矿收益。',
+  'The circuit data did not load':'电路数据加载失败','Reload the page to try again.':'请刷新页面重试。',
+  'Leaderboard':'排行榜','Champions':'持有人','Blocks':'模块','Latest takeovers':'最近榜首变动','Reading the map':'图例',
+  '@sig':'<span class="sig"></span>亮色表示这根导线或这个门上是 1。输入每隔几秒变化一次，结果从左向右逐级传播。',
+  '@flag':'<span class="flag"></span><span class="flag g"></span>角标：穷举搜索未找到更便宜的电路。金色表示已证明在任意深度下都是最优。',
+  '@hatch':'<span class="hatch"></span>斜线填充的模块为空缺：暂无榜首。',
+  '@credit':'为 <a href="https://tapeout.net" target="_blank" rel="noopener">tapeout.net</a> 的用户用心制作 · <a href="https://x.com/Alex_TGH" target="_blank" rel="noopener">Alex Hovansky</a>',
+  'Processor':'处理器','Map colouring':'着色方式','Language':'语言','Leaderboard view':'排行榜视图','Block families':'模块分类','What the card shows':'卡片内容','Close':'关闭','Preview of the card':'卡片预览',
+  'Interactive map of 267 circuits laid out as one chip. Use the search field to find a circuit; its details appear in the champion panel.':'由 267 个电路拼成一块芯片的交互图。可用搜索框查找电路，详情显示在下方面板。',
+  'Logic & parity':'逻辑与奇偶','Select & decode':'选择与译码','Compare & sort':'比较与排序','Add & subtract':'加法与减法','Multiply & divide':'乘法与除法','Count & shift':'计数与移位','Codes & checks':'编码与校验','Counters & dividers':'计数器与分频','Registers & state machines':'寄存器与状态机',
+  'Block {0}':'模块 {0}','Copy link':'复制链接','Picture & clip':'图片与短片','Copy a link that opens the map exactly like this':'复制链接，打开后就是当前画面','Make a picture or a short clip of this view to post':'把当前画面做成图片或短片，方便发帖',
+  'Sequential, clocked':'时序电路','Combinational':'组合电路','{0} · {1}, {2}':'{0} · {1}，{2}','{0} inputs':'{0} 输入','{0} outputs':'{0} 输出','{0} blocks':'{0} 个模块',
+  'Vacant':'空缺','VACANT':'空缺','No champion on {0} right now.':'{0} 上暂无榜首。',
+  '{0} counterexamples':'此处登记了 {0} 个反例：此前的榜首电路在这些输入上算错。算错任何一个反例的榜首都会失去该模块。',
+  'Would earn a day':'预计日产','Earns a day':'预计日产','Mining weight':'算力','Gates to burn':'需销毁门数',
+  'These figures assume the circuit that holds this task on {0}: #{1}, {2} gates, depth {3}, cost {4}.':'以上数字按 {0} 上该任务的榜首电路估算：#{1}，{2} 门，深度 {3}，成本 {4}。',
+  'See it on {0}':'在 {0} 上查看','legendary':'传说','epic':'史诗','rare':'稀有','common':'普通','#{0} of {1} by weight':'算力第 {0} / {1}','Proven optimal':'已证明最优','Searched':'已穷举','Searched to the floor':'已穷举到底',
+  'Champion':'榜首持有人','Circuit':'电路','Cost to beat':'待超越成本','Reign':'占据榜首','day':'天','days':'天','Gates':'门数','latch':'锁存器','Logic depth':'逻辑深度','level':'层','levels':'层','Vs reference':'对比参考实现','cheaper':'更便宜','On par':'持平',
+  'Live signals':'实时信号','Your inputs':'你的输入','Live':'实时','Back to live':'恢复实时','Step':'单步','Tick the clock once':'时钟前进一拍','Hold the inputs, or go back to random ones':'固定当前输入，或恢复随机输入','In':'输入','Out':'输出','Number {0}':'第 {0} 个数','Input bit {0}':'输入位 {0}',
+  'Click the In lamps to set the inputs, then Step to tick the clock yourself.':'点击输入指示灯设置输入，再按“单步”手动推进时钟。','Click the In lamps to set the inputs yourself.':'点击输入指示灯，自己设置输入。','Press Step to tick the clock yourself.':'按“单步”手动推进时钟。',
+  'clock tick {0}':'时钟第 {0} 拍',"Champion's blocks · {0}":'持有人的模块 · {0}','average':'平均','ones in':'1 的个数',
+  'No cheaper circuit exists at any depth: fewer gates are impossible at this depth or shallower, no shallower circuit computes this function, and a deeper one cannot cost less.':'任意深度下都不存在更便宜的电路：在当前或更浅的深度下门数无法更少，更浅的电路算不出这个函数，更深的电路成本也不会更低。',
+  'Every circuit shape was searched: no circuit with fewer gates exists at this depth or shallower. Run of Oct 2026.':'已穷举所有电路结构：在当前或更浅的深度下不存在门数更少的电路。2026 年 10 月运行。',
+  'An exhaustive solver run found no cheaper circuit for this task within its search model. Run of Oct–Nov 2026.':'求解器在其搜索模型内穷举，未找到该任务更便宜的电路。2026 年 10–11 月运行。',
+  '{0} wallets hold the {1} blocks. Numbers are BEM earned a day. Pick one to light up its blocks.':'{0} 个钱包占据着 {1} 个模块的榜首。数字为预计日产 BEM。点击即可点亮其全部模块。','Numbers are BEM earned a day.':'数字为预计日产 BEM。','{0}d':'{0}天','now':'刚刚',
+  '{0} holds no blocks right now':'{0} 目前没有榜首模块','No vacant blocks right now':'目前没有空缺模块','No searched blocks right now':'目前没有已穷举的模块',
+  'Link copied':'链接已复制','Copy the link from the address bar':'请从地址栏复制链接','Picture saved':'图片已保存','Clip saved':'短片已保存',
+  'This block':'当前模块','Whole board':'全图','Save picture':'保存图片','Record clip':'录制短片','Recording…':'录制中…','Save clip':'保存短片','Back':'返回','Share clip…':'分享短片…','Share picture…':'分享图片…',
+  'Recording. Keep this tab in front.':'正在录制，请保持此标签页在前台。','Clip ready: {0} MB {1}.':'短片已就绪：{0} MB {1}。',' X only takes MP4: Chrome and Safari record that.':' X 只接受 MP4：请用 Chrome 或 Safari 录制。',
+  'The clip is six seconds of your inputs running through the circuit.':'短片时长 6 秒：你的输入流过整个电路。','The clip is eight seconds of the circuits computing.':'短片时长 8 秒：电路实时运算。','A 16:9 picture of what is on the map.':'当前画面的 16:9 图片。',
+  'Snapshot of BNB Chain block {0}, {1} UTC, {2}. Champions, circuits, owners and the BEM price are read straight from the chain. Earnings assume {3} total verified weight{4}.':'BNB Chain 区块 {0} 的快照，{1} UTC，{2}。榜首、电路、持有人和 BEM 价格均直接读取自链上。日产按已验证池总权重 {3}{4} 估算。',
+  ' and ${0} per BEM':'、BEM 价格 ${0}','just now':'刚刚','{0} minutes ago':'{0} 分钟前','{0} hours ago':'{0} 小时前','{0} days ago':'{0} 天前',
+  // the share card
+  'PROOF-OF-DESIGN BOARD · BNB CHAIN':'PROOF OF DESIGN 榜单 · BNB CHAIN','CHAMPION · {0} PROCESSOR':'榜首持有人 · {0} 处理器','BLOCK':'个模块','BLOCKS':'个模块','OF {0} CHAMPIONS':'/ {0} 位持有人',
+  'BLOCKS NOBODY HOLDS':'空缺的模块','BLOCKS WHERE A SEARCH FOUND NOTHING CHEAPER':'穷举后未见更便宜电路的模块','WHO HOLDS WHAT':'谁占据了哪些模块','EVERY CHAMPION CIRCUIT, COMPUTING LIVE':'全部榜首电路，实时运算',
+  '{0} BOARD':'{0} 全图','CHAMPIONS':'位持有人','GATES':'门','NAND':'与非门','LEVEL DEEP':'层深','LEVELS DEEP':'层深','BEM A DAY':'BEM/天','DAY HELD':'天榜首','DAYS HELD':'天榜首','CHAMPION':'榜首持有人','ON {0}':'于 {0}',
+  'YOUR INPUTS, COMPUTED BY THE CHAMPION CIRCUIT':'你的输入，由榜首电路算出','LIVE: RANDOM INPUTS':'实时：随机输入','IN':'输入','OUT':'输出','CLOCK TICK {0}':'时钟第 {0} 拍'};
+let lang='en';
+const L=(s,...a)=>{const t=lang==='zh'&&ZH[s]!==undefined?ZH[s]:s;return a.length?t.replace(/\{(\d)\}/g,(m,i)=>a[+i]):t;};
+const LN=(n,one,many)=>lang==='zh'?L('{0} '+many,n):n+' '+(n===1?one:many);   // a count with its noun
+const nameOf=t=>lang==='zh'&&t.zh?t.zh:t.en;
+// what the readings module says in English, in Chinese
+const RZ=s=>lang!=='zh'?s:s.replace(/^yes$/,'是').replace(/^no$/,'否').replace(/\(expected (.+)\)/,'（应为 $1）').replace(/^capped at /,'上限 ').replace(/^floored at /,'下限 ');
+const partZ=p=>{const k=p.trim().replace(/\($/,''),z=L(k);return z===k?p:p.replace(k,z);};
 let D=null,board='tapeout',blocks=[],groups=[],WW=1600,WH=1000,view={k:1,x:0,y:0},fitK=1,dpr=1,cw=0,ch=0,free={x:0,y:0,w:100,h:100};
 let sel=null,hover=null,matches=null,dirty=true,anim=null,touched=false,S={},mode='circ',spot=null,lbTab='holders',shot=null;
 
@@ -564,7 +627,7 @@ function renderStatic(){
   // group regions and their etched names
   for(const gr of groups){const [x,y,w,h]=gr.rect;g.fillStyle=own?'rgba(255,255,255,.025)':`hsl(${HUE[gr.f]} 30% 9%)`;g.fillRect(wx(x+1.5),wy(y+1.5),(w-3)*k,(h-3)*k);
     if(w*k>120){g.font=`${LW} ${Math.min(13,Math.max(9,10*k))}px ${FONT_D}`;g.fillStyle=own?T.mark:`hsl(${HUE[gr.f]} 40% 62%)`;g.textBaseline='middle';
-      g.save();g.beginPath();g.rect(wx(x),wy(y),w*k,16*k);g.clip();g.fillText(gr.name.toUpperCase().split('').join(' '),wx(x+6),wy(y+8.5));g.restore();}}
+      g.save();g.beginPath();g.rect(wx(x),wy(y),w*k,16*k);g.clip();g.fillText(L(gr.name).toUpperCase().split('').join(' '),wx(x+6),wy(y+8.5));g.restore();}}
   // blocks
   for(const b of blocks){
     const f=frame(b);if(!onScreen(f))continue;
@@ -599,13 +662,13 @@ function renderStatic(){
   // labels sit on small plates so they stay readable over the routing
   g.textBaseline='top';
   for(const b of blocks){const f=frame(b);if(!onScreen(f)||(matches&&!matches.has(b)))continue;const s=slotOf(b);
-    if(!s){if(f.bw>=40&&f.bh>=18){const th=f.bw>=72?13:10;g.font=`${LW} ${th}px ${FONT_D}`;const tw=g.measureText('VACANT').width;
-        g.fillStyle=T.plate;g.fillRect(f.bx+f.bw/2-tw/2-4,f.by+f.bh/2-th/2-3,tw+8,th+6);g.fillStyle=T.vac;g.fillText('VACANT',f.bx+f.bw/2-tw/2,f.by+f.bh/2-th/2);}
+    if(!s){if(f.bw>=40&&f.bh>=18){const th=f.bw>=72?13:10;g.font=`${LW} ${th}px ${FONT_D}`;const VT=L('VACANT'),tw=g.measureText(VT).width;
+        g.fillStyle=T.plate;g.fillRect(f.bx+f.bw/2-tw/2-4,f.by+f.bh/2-th/2-3,tw+8,th+6);g.fillStyle=T.vac;g.fillText(VT,f.bx+f.bw/2-tw/2,f.by+f.bh/2-th/2);}
       continue;}
     // corner flag: an exhaustive search found nothing cheaper (gold: proven optimal at any depth)
     if(s.floor&&f.bw>=18){const z=Math.max(5,Math.min(13,f.bw*0.17));g.fillStyle=s.floor==='proved'?T.gold:T.ok;g.beginPath();g.moveTo(f.bx+f.bw-z,f.by);g.lineTo(f.bx+f.bw,f.by);g.lineTo(f.bx+f.bw,f.by+z);g.closePath();g.fill();}
     if(f.bw<58||f.bh<30)continue;
-    const num=String(b.t.id).padStart(3,'0'),name=f.bw>150?b.t.en:'';g.font=`500 10px ${FONT_M}`;const wn=g.measureText(num).width;
+    const num=String(b.t.id).padStart(3,'0'),name=f.bw>150?nameOf(b.t):'';g.font=`500 10px ${FONT_M}`;const wn=g.measureText(num).width;
     g.font=`${LW} 12px ${FONT_D}`;const wt=name?Math.min(g.measureText(name).width,f.bw-wn-22):0;
     g.fillStyle=T.plate;g.fillRect(f.bx+3,f.by+3,wn+(name?wt+12:6),15);
     g.font=`500 10px ${FONT_M}`;g.fillStyle=T.num;g.fillText(num,f.bx+6,f.by+6);
@@ -679,19 +742,19 @@ function lamps(el,n,set,fields){
   el.textContent='';el._k=null;el.classList.add(...(n<=8?['big']:n<=16?['mid']:[]),...(set?['set']:[]));
   for(const [f,[off,len]] of (fields||[[0,n]]).entries()){const gr=document.createElement('span');gr.className='grp';if(fields)gr.dataset.f=f;let nib=null;
     for(let i=len-1;i>=0;i--){if(!nib||(i+1)%4===0){nib=document.createElement('span');nib.className='nib';gr.appendChild(nib);}
-      const s=document.createElement('i');s.dataset.b=off+i;if(set){s.tabIndex=0;s.setAttribute('role','switch');s.setAttribute('aria-label','Input bit '+(off+i));}nib.appendChild(s);}
+      const s=document.createElement('i');s.dataset.b=off+i;if(set){s.tabIndex=0;s.setAttribute('role','switch');s.setAttribute('aria-label',L('Input bit {0}',off+i));}nib.appendChild(s);}
     el.appendChild(gr);}
 }
 function light(el,v,from){for(const k of el._k||(el._k=el.querySelectorAll('i')))k.classList.toggle('on',!!v[from+ +k.dataset.b]);}
 function readout(){
   const b=sel;if(!b)return;const c=b.circ[board],sim=b.sim[board],li=$('led-in'),lo=$('led-out');if(!c||!lo)return;
   const inp=sim.manual?sim.inp:sim.val.subarray(2,2+c.nIn);
-  if(c.nIn){light(li,inp,0);if(sim.manual)for(const k of li._k)k.setAttribute('aria-checked',k.classList.contains('on'));}else li.textContent='clock tick '+sim.step;
+  if(c.nIn){light(li,inp,0);if(sim.manual)for(const k of li._k)k.setAttribute('aria-checked',k.classList.contains('on'));}else li.textContent=L('clock tick {0}',sim.step);
   light(lo,sim.val,c.S-c.nOut);
   const rd=c.reading,eq=$('eq');
   if(rd&&eq){const v=rd.f.map(([o,l])=>Readings.field(inp,o,l));
     for(const el of eq.querySelectorAll('input'))if(document.activeElement!==el)el.value=v[+el.dataset.f];
-    $('eq-r').textContent=Readings.result(rd,v,sim.val.subarray(c.S-c.nOut),c.nOut);$('eq-n').textContent=rd.note?rd.note(v):'';}
+    $('eq-r').textContent=RZ(Readings.result(rd,v,sim.val.subarray(c.S-c.nOut),c.nOut));$('eq-n').textContent=rd.note?RZ(rd.note(v)):'';}
 }
 // Driving a block by hand. Any block can be taken off its random inputs: flip the input lamps, or type numbers where the block has a reading.
 // A combinational circuit answers at once; a clocked one waits for Step. Only the selected block is ever held.
@@ -717,7 +780,7 @@ function clock(b){const s=simOf(b);if(!s)return;hold(b);Core.stepSim(b.circ[boar
 function pulse(b){const s=simOf(b),c=b.circ[board];if(!s||!s.manual||clocked(b)||reduce)return;Core.stepSim(c,s,new Uint8Array(c.nIn));Core.stepSim(c,s,s.inp);s.t0=performance.now();kick();}
 function feed(){
   const s=sel&&simOf(sel),lv=$('lv');if(!s||!lv)return;const m=!!s.manual;
-  $('fd-t').textContent=m?'Your inputs':'Live signals';lv.textContent=m?'Back to live':'Live';lv.setAttribute('aria-pressed',!m);
+  $('fd-t').textContent=L(m?'Your inputs':'Live signals');lv.textContent=L(m?'Back to live':'Live');lv.setAttribute('aria-pressed',!m);
 }
 const hexOf=bits=>{let h='';for(let i=0;i<bits.length;i+=4){let v=0;for(let j=0;j<4&&i+j<bits.length;j++)v|=bits[i+j]<<j;h=v.toString(16)+h;}return h.replace(/^0+(?=.)/,'');};
 const bitsOf=(hex,n)=>{const out=new Uint8Array(n);for(let i=0;i<n;i++)out[i]=(parseInt(hex[hex.length-1-(i>>2)]||'0',16)>>(i&3))&1;return out;};
@@ -738,39 +801,39 @@ const FLOOR={proved:['Proven optimal','No cheaper circuit exists at any depth: f
   model:['Searched to the floor','An exhaustive solver run found no cheaper circuit for this task within its search model. Run of Oct–Nov 2026.']};
 function select(b,zoom){
   if(sel&&sel!==b)release(sel);
-  sel=b;dirty=true;if(!b)return;sync();circuitOf(b);const t=b.t,B=D.boards[board],st=S[board],r=st.by.get(b),fam=D.fam[t.fam];
-  const head=`<p class="eyebrow">Block ${String(t.id).padStart(3,'0')} · ${esc(fam)}<span class="lnks"><button type="button" class="lnk" id="cp" title="Copy a link that opens the map exactly like this"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6.8 9.2a3 3 0 0 0 4.2 0l2.2-2.2a3 3 0 0 0-4.2-4.2l-.9.9"/><path d="M9.2 6.8a3 3 0 0 0-4.2 0L2.8 9a3 3 0 0 0 4.2 4.2l.9-.9"/></svg>Copy link</button><button type="button" class="lnk" id="shr" title="Make a picture or a short clip of this view to post"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="3" width="13" height="10" rx="1.5"/><path d="M6.6 5.9v4.2L10.2 8z" fill="currentColor" stroke="none"/></svg>Picture &amp; clip</button></span></p><h2>${esc(t.en)}</h2><p class="meta">${t.kind==='seq'?'Sequential, clocked':'Combinational'} · ${t.nIn} input${t.nIn===1?'':'s'}, ${t.nOut} output${t.nOut===1?'':'s'}</p>`;
+  sel=b;dirty=true;if(!b)return;sync();circuitOf(b);const t=b.t,B=D.boards[board],st=S[board],r=st.by.get(b),fam=L(D.fam[t.fam]);
+  const head=`<p class="eyebrow">${L('Block {0}',String(t.id).padStart(3,'0'))} · ${esc(fam)}<span class="lnks"><button type="button" class="lnk" id="cp" title="${L('Copy a link that opens the map exactly like this')}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6.8 9.2a3 3 0 0 0 4.2 0l2.2-2.2a3 3 0 0 0-4.2-4.2l-.9.9"/><path d="M9.2 6.8a3 3 0 0 0-4.2 0L2.8 9a3 3 0 0 0 4.2 4.2l.9-.9"/></svg>${L('Copy link')}</button><button type="button" class="lnk" id="shr" title="${L('Make a picture or a short clip of this view to post')}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="3" width="13" height="10" rx="1.5"/><path d="M6.6 5.9v4.2L10.2 8z" fill="currentColor" stroke="none"/></svg>${esc(L('Picture & clip'))}</button></span></p><h2>${esc(nameOf(t))}</h2><p class="meta">${L('{0} · {1}, {2}',L(t.kind==='seq'?'Sequential, clocked':'Combinational'),LN(t.nIn,'input','inputs'),LN(t.nOut,'output','outputs'))}</p>`;
   const stat=(k,v,p,hi)=>`<li${hi?' class="hi"':''}><span class="k">${k}</span><b class="v">${v}</b><i class="bar" style="--p:${p.toFixed(3)}"></i></li>`;
   if(!r){ // vacant: say why if known, and what the block would pay with the circuit that holds the same task on the other processor
     const V=(B.vacant||{})[t.id]||{},ok=Object.keys(D.boards).find(k=>k!==board),O=D.boards[ok],os=O.slots[t.id];
-    let h=`<div class="u-head"><div class="chips"><span class="chip tier" data-tier="vacant">Vacant</span></div>${head}
-      <p class="meta">No champion on ${esc(B.label)} right now.${V.ce?` ${V.ce} counterexample${V.ce===1?' is':'s are'} on record here: inputs on which an earlier champion's circuit gave the wrong answer. A champion that fails one loses the block.`:''}</p></div>`;
+    let h=`<div class="u-head"><div class="chips"><span class="chip tier" data-tier="vacant">${L('Vacant')}</span></div>${head}
+      <p class="meta">${L('No champion on {0} right now.',esc(B.label))}${V.ce?(lang==='zh'?L('{0} counterexamples',V.ce):` ${V.ce} counterexample${V.ce===1?' is':'s are'} on record here: inputs on which an earlier champion's circuit gave the wrong answer. A champion that fails one loses the block.`):''}</p></div>`;
     if(os){const w=(os.g+os.bonus)*B.P,day=w/D.meta.totalVerifWeight*D.meta.emissionPerDay*D.meta.verifiedShare,usd=D.meta.bemUsd?day*D.meta.bemUsd:null;
-      h+=`<ul class="stats">${stat('Would earn a day',`${day<10?day.toFixed(2):day.toFixed(1)}<small>BEM${usd!==null?' · $'+(usd<10?usd.toFixed(2):fmt(usd)):''}</small>`,lg(w,st.maxW),true)}
-        ${stat('Mining weight',fmt(w),lg(w,st.maxW))}${stat('Gates to burn',`${fmt(os.g)}<small>${esc(B.label)}</small>`,lg(os.g,st.maxG))}</ul>
-        <div class="u-side"><p class="note">These figures assume the circuit that holds this task on ${esc(O.label)}: #${os.cid}, ${os.g} gates, depth ${os.d}, cost ${fmt(os.C)}.</p>
-        <div class="acts"><button type="button" class="btn primary" id="zb">Zoom in</button><button type="button" class="btn" id="ob">See it on ${esc(O.label)}</button></div></div>`;}
+      h+=`<ul class="stats">${stat(L('Would earn a day'),`${day<10?day.toFixed(2):day.toFixed(1)}<small>BEM${usd!==null?' · $'+(usd<10?usd.toFixed(2):fmt(usd)):''}</small>`,lg(w,st.maxW),true)}
+        ${stat(L('Mining weight'),fmt(w),lg(w,st.maxW))}${stat(L('Gates to burn'),`${fmt(os.g)}<small>${esc(B.label)}</small>`,lg(os.g,st.maxG))}</ul>
+        <div class="u-side"><p class="note">${L('These figures assume the circuit that holds this task on {0}: #{1}, {2} gates, depth {3}, cost {4}.',esc(O.label),os.cid,os.g,os.d,fmt(os.C))}</p>
+        <div class="acts"><button type="button" class="btn primary" id="zb">${L('Zoom in')}</button><button type="button" class="btn" id="ob">${L('See it on {0}',esc(O.label))}</button></div></div>`;}
     unit.innerHTML=h;const zb=$('zb');if(zb)zb.onclick=()=>{zoomTo(b);kick();};const ob=$('ob');if(ob)ob.onclick=()=>{setBoard(ok);kick();};if(zoom)zoomTo(b);return;}
   const c=b.circ[board],rd=readingOf(b),dg=l=>String(2**l-1).length;
   const s=r.s,h=st.hby.get(s.own),pct=r.rank/st.n,tier=pct<=0.03?'legendary':pct<=0.15?'epic':pct<=0.45?'rare':'common',usd=D.meta.bemUsd?r.day*D.meta.bemUsd:null;
-  unit.innerHTML=`<div class="u-head"><div class="chips"><span class="chip tier" data-tier="${tier}">${tier}</span><span class="chip">#${r.rank} of ${st.n} by weight</span>${s.floor?`<span class="chip mk" data-k="${s.floor}">${s.floor==='proved'?'Proven optimal':'Searched'}</span>`:''}</div>${head}
-      <dl class="who"><dt>Champion</dt><dd><i class="sw" style="background:${h.col}"></i><a href="https://bscscan.com/address/${s.own}" target="_blank" rel="noopener">${short(s.own)}</a></dd>
-        <dt>Circuit</dt><dd><a href="https://bscscan.com/nft/${B.circuits}/${s.cid}" target="_blank" rel="noopener">${esc(B.label)} #${s.cid}</a></dd>
-        <dt>Cost to beat</dt><dd>${fmt(s.C)}</dd></dl></div>
+  unit.innerHTML=`<div class="u-head"><div class="chips"><span class="chip tier" data-tier="${tier}">${L(tier)}</span><span class="chip">${L('#{0} of {1} by weight',r.rank,st.n)}</span>${s.floor?`<span class="chip mk" data-k="${s.floor}">${L(s.floor==='proved'?'Proven optimal':'Searched')}</span>`:''}</div>${head}
+      <dl class="who"><dt>${L('Champion')}</dt><dd><i class="sw" style="background:${h.col}"></i><a href="https://bscscan.com/address/${s.own}" target="_blank" rel="noopener">${short(s.own)}</a></dd>
+        <dt>${L('Circuit')}</dt><dd><a href="https://bscscan.com/nft/${B.circuits}/${s.cid}" target="_blank" rel="noopener">${esc(B.label)} #${s.cid}</a></dd>
+        <dt>${L('Cost to beat')}</dt><dd>${fmt(s.C)}</dd></dl></div>
     <ul class="stats">
-      ${stat('Earns a day',`${r.day<10?r.day.toFixed(2):r.day.toFixed(1)}<small>BEM${usd!==null?' · $'+(usd<10?usd.toFixed(2):fmt(usd)):''}</small>`,lg(r.w,st.maxW),true)}
-      ${stat('Mining weight',fmt(r.w),lg(r.w,st.maxW))}
-      ${stat('Reign',`${r.days}<small>day${r.days===1?'':'s'}</small>`,st.maxDays?Math.max(0.03,r.days/st.maxDays):0)}
-      ${stat('Gates',`${fmt(s.g)}<small>${s.s?(s.g-s.s)+' NAND + '+s.s+' latch':'NAND'}</small>`,lg(s.g,st.maxG))}
-      ${stat('Logic depth',`${s.d}<small>level${s.d===1?'':'s'}</small>`,s.d/st.maxD)}
-      ${stat('Vs reference',r.ratio>=1.05?r.ratio.toFixed(r.ratio<10?1:0)+'×<small>cheaper</small>':'On par',lg(r.ratio,st.maxR))}
+      ${stat(L('Earns a day'),`${r.day<10?r.day.toFixed(2):r.day.toFixed(1)}<small>BEM${usd!==null?' · $'+(usd<10?usd.toFixed(2):fmt(usd)):''}</small>`,lg(r.w,st.maxW),true)}
+      ${stat(L('Mining weight'),fmt(r.w),lg(r.w,st.maxW))}
+      ${stat(L('Reign'),`${r.days}<small>${L(r.days===1?'day':'days')}</small>`,st.maxDays?Math.max(0.03,r.days/st.maxDays):0)}
+      ${stat(L('Gates'),`${fmt(s.g)}<small>${s.s?(s.g-s.s)+' NAND + '+s.s+' '+L('latch'):'NAND'}</small>`,lg(s.g,st.maxG))}
+      ${stat(L('Logic depth'),`${s.d}<small>${L(s.d===1?'level':'levels')}</small>`,s.d/st.maxD)}
+      ${stat(L('Vs reference'),r.ratio>=1.05?r.ratio.toFixed(r.ratio<10?1:0)+'×<small>'+L('cheaper')+'</small>':L('On par'),lg(r.ratio,st.maxR))}
     </ul>
-    <div class="u-side"><div class="feed"><div class="feed-h"><span id="fd-t">Live signals</span><span class="fr">${clocked(b)?'<button type="button" class="chip step" id="stp" title="Tick the clock once">Step</button>':''}<button type="button" class="chip" id="lv" aria-pressed="true" title="Hold the inputs, or go back to random ones">Live</button></span></div>
-        <div class="io"><span>In</span><div class="leds" id="led-in"></div></div><div class="io"><span>Out</span><div class="leds" id="led-out"></div></div>
-        ${rd?`<div class="eq" id="eq">${rd.parts.map(p=>typeof p==='number'?`<input type="text" inputmode="numeric" autocomplete="off" data-f="${p}" aria-label="Number ${p+1}" maxlength="${dg(rd.f[p][1])}" style="--d:${dg(rd.f[p][1])}">`:p==='?'?'<b id="eq-r"></b>':`<span>${esc(p.trim())}</span>`).join('')}${rd.rel?'':`<span>${rd.kind===2?'→':'='}</span><b id="eq-r"></b>`}<small id="eq-n"></small></div>`
-          :`<p class="try">${c.nIn?(clocked(b)?'Click the In lamps to set the inputs, then Step to tick the clock yourself.':'Click the In lamps to set the inputs yourself.'):'Press Step to tick the clock yourself.'}</p>`}</div>
-      <div class="acts"><button type="button" class="btn primary" id="zb">Zoom in</button><button type="button" class="btn" id="sp" aria-pressed="${spot===s.own}">Champion's blocks · ${h.n}</button></div></div>
-    ${s.floor?`<p class="floor" data-k="${s.floor}"><b>${FLOOR[s.floor][0]}</b>${FLOOR[s.floor][1]}</p>`:''}`;
+    <div class="u-side"><div class="feed"><div class="feed-h"><span id="fd-t"></span><span class="fr">${clocked(b)?`<button type="button" class="chip step" id="stp" title="${L('Tick the clock once')}">${L('Step')}</button>`:''}<button type="button" class="chip" id="lv" aria-pressed="true" title="${L('Hold the inputs, or go back to random ones')}"></button></span></div>
+        <div class="io"><span>${L('In')}</span><div class="leds" id="led-in"></div></div><div class="io"><span>${L('Out')}</span><div class="leds" id="led-out"></div></div>
+        ${rd?`<div class="eq" id="eq">${rd.parts.map(p=>typeof p==='number'?`<input type="text" inputmode="numeric" autocomplete="off" data-f="${p}" aria-label="${L('Number {0}',p+1)}" maxlength="${dg(rd.f[p][1])}" style="--d:${dg(rd.f[p][1])}">`:p==='?'?'<b id="eq-r"></b>':`<span>${esc(partZ(p).trim())}</span>`).join('')}${rd.rel?'':`<span>${rd.kind===2?'→':'='}</span><b id="eq-r"></b>`}<small id="eq-n"></small></div>`
+          :`<p class="try">${L(c.nIn?(clocked(b)?'Click the In lamps to set the inputs, then Step to tick the clock yourself.':'Click the In lamps to set the inputs yourself.'):'Press Step to tick the clock yourself.')}</p>`}</div>
+      <div class="acts"><button type="button" class="btn primary" id="zb">${L('Zoom in')}</button><button type="button" class="btn" id="sp" aria-pressed="${spot===s.own}">${L("Champion's blocks · {0}",h.n)}</button></div></div>
+    ${s.floor?`<p class="floor" data-k="${s.floor}"><b>${L(FLOOR[s.floor][0])}</b>${L(FLOOR[s.floor][1])}</p>`:''}`;
   if(c.nIn)lamps($('led-in'),c.nIn,true,rd&&rd.f);lamps($('led-out'),c.nOut);feed();readout();
   $('zb').onclick=()=>{zoomTo(b);kick();};$('sp').onclick=()=>{spotlight(s.own);kick();};if(zoom)zoomTo(b);
 }
@@ -781,10 +844,10 @@ function panels(){
   $('c-fw').hidden=!nf;$('c-f').textContent=nf;$('c-fw').setAttribute('aria-pressed',spot==='floor');
   $('t-holders').setAttribute('aria-pressed',lbTab==='holders');$('t-blocks').setAttribute('aria-pressed',lbTab==='blocks');
   $('rank').innerHTML=lbTab==='holders'
-    ?st.holders.slice(0,8).map(h=>`<li><button type="button" data-own="${h.own}" aria-pressed="${spot===h.own}"><span class="n">${String(h.rank).padStart(2,'0')}</span><span class="nm"><i class="sw" style="background:${h.col}"></i>${short(h.own)}<small>${h.n} block${h.n===1?'':'s'}</small></span><span class="val">${h.day.toFixed(1)}</span></button></li>`).join('')
-    :st.rows.slice(0,8).map(r=>`<li><button type="button" data-id="${r.b.t.id}"><span class="n">${String(r.rank).padStart(2,'0')}</span><span class="nm">${esc(r.b.t.en)}</span><span class="val">${r.day.toFixed(1)}</span></button></li>`).join('');
-  $('lbnote').textContent=lbTab==='holders'?`${st.holders.length} wallets hold the ${st.n} blocks. Numbers are BEM earned a day. Pick one to light up its blocks.`:'Numbers are BEM earned a day.';
-  $('takes').innerHTML=st.takes.map(r=>`<li><button type="button" data-id="${r.b.t.id}"><span class="n">${r.days?r.days+'d':'now'}</span><span class="nm">${esc(r.b.t.en)}<small>${short(r.s.own)}</small></span><span class="val">#${String(r.b.t.id).padStart(3,'0')}</span></button></li>`).join('');
+    ?st.holders.slice(0,8).map(h=>`<li><button type="button" data-own="${h.own}" aria-pressed="${spot===h.own}"><span class="n">${String(h.rank).padStart(2,'0')}</span><span class="nm"><i class="sw" style="background:${h.col}"></i>${short(h.own)}<small>${LN(h.n,'block','blocks')}</small></span><span class="val">${h.day.toFixed(1)}</span></button></li>`).join('')
+    :st.rows.slice(0,8).map(r=>`<li><button type="button" data-id="${r.b.t.id}"><span class="n">${String(r.rank).padStart(2,'0')}</span><span class="nm">${esc(nameOf(r.b.t))}</span><span class="val">${r.day.toFixed(1)}</span></button></li>`).join('');
+  $('lbnote').textContent=lbTab==='holders'?L('{0} wallets hold the {1} blocks. Numbers are BEM earned a day. Pick one to light up its blocks.',st.holders.length,st.n):L('Numbers are BEM earned a day.');
+  $('takes').innerHTML=st.takes.map(r=>`<li><button type="button" data-id="${r.b.t.id}"><span class="n">${r.days?L('{0}d',r.days):L('now')}</span><span class="nm">${esc(nameOf(r.b.t))}<small>${short(r.s.own)}</small></span><span class="val">#${String(r.b.t.id).padStart(3,'0')}</span></button></li>`).join('');
 }
 function filter(){
   const q=$('q').value.trim().toLowerCase();let hits=null;
@@ -818,23 +881,23 @@ function sync(){
   const sm=simOf(sel);if(sm&&sm.manual&&!clocked(sel)&&sm.inp.length)p.push('in-'+hexOf(sm.inp));
   try{history.replaceState(null,'','#'+p.join('/'));}catch(e){}
   const h=isW(spot)&&S[board].hby.get(spot);
-  document.title=(h?`${short(spot)} · ${h.n} block${h.n===1?'':'s'} on ${B.label}`:`${sel.t.en} · Block ${n}${board!=='tapeout'?' on '+B.label:''}`)+' — TapeOut Atlas';
+  document.title=(h?`${short(spot)} · ${LN(h.n,'block','blocks')} · ${B.label}`:`${nameOf(sel.t)} · ${L('Block {0}',n)}${board!=='tapeout'?' · '+B.label:''}`)+' — TapeOut Atlas';
 }
 function readHash(){
   let h='';try{h=decodeURIComponent(location.hash.slice(1)).toLowerCase();}catch(e){}
   const o={};let any=false;
   for(const p of h.split('/')){
-    if(D.boards[p])o.board=p;else if(/^\d{1,3}$/.test(p))o.id=+p;else if(/^0x[0-9a-f]{40}$/.test(p))o.spot=p;else if(SETS[p])o.spot=SETS[p];else if(p==='owners')o.own=true;else if(/^in-[0-9a-f]{1,9}$/.test(p))o.inp=p.slice(3);else continue;
+    if(D.boards[p])o.board=p;else if(/^\d{1,3}$/.test(p))o.id=+p;else if(/^0x[0-9a-f]{40}$/.test(p))o.spot=p;else if(SETS[p])o.spot=SETS[p];else if(p==='owners')o.own=true;else if(/^in-[0-9a-f]{1,9}$/.test(p))o.inp=p.slice(3);else if(p==='zh'||p==='en')o.lang=p;else continue;
     any=true;}
   return any?o:null;
 }
 // Put the page into the state a link describes. Returns the block the camera should fly to, if the link is about one block.
 function applyState(o){
-  if(!o)return null;live=false;
+  if(!o)return null;live=false;if(o.lang&&o.lang!==lang)setLang(o.lang,true);
   let bd=o.board||'tapeout',sp=o.spot||null,note='';
   if(sp){ // a set that is empty on this processor: show it on the one where it is not, or say so
     const has=k=>isW(sp)?S[k].hby.has(sp):blocks.some(b=>inSet(b,sp,k)),k=has(bd)?bd:Object.keys(S).find(has);
-    if(k)bd=k;else{note=isW(sp)?`${short(sp)} holds no blocks right now`:sp==='vacant'?'No vacant blocks right now':'No searched blocks right now';sp=null;}}
+    if(k)bd=k;else{note=isW(sp)?L('{0} holds no blocks right now',short(sp)):L(sp==='vacant'?'No vacant blocks right now':'No searched blocks right now');sp=null;}}
   let b=o.id!=null?blocks.find(x=>x.t.id===o.id):null;const fly=b&&!sp?b:null;
   spot=null;$('q').value='';if(bd!==board)setBoard(bd);
   setMode(o.own||isW(sp)?'own':'circ');spot=sp;b=b||(sp&&topOf(sp))||sel;
@@ -844,9 +907,9 @@ function applyState(o){
   return fly;
 }
 function copyLink(){
-  live=true;sync();const url=location.href,done=()=>toast('Link copied'),old=()=>{
+  live=true;sync();const url=location.href,done=()=>toast(L('Link copied')),old=()=>{
     const ta=document.createElement('textarea');ta.value=url;ta.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(ta);ta.select();
-    let ok=false;try{ok=document.execCommand('copy');}catch(e){}ta.remove();ok?done():toast('Copy the link from the address bar');};
+    let ok=false;try{ok=document.execCommand('copy');}catch(e){}ta.remove();ok?done():toast(L('Copy the link from the address bar'));};
   if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(url).then(done,old);else old();
 }
 const flip=el=>{const s=simOf(sel);if(!s)return;hold(sel);const inp=s.inp.slice();inp[+el.dataset.b]^=1;drive(sel,inp);};
@@ -906,11 +969,11 @@ function shPicture(then){shotSize(1.5);const now=performance.now();renderStatic(
 function shUi(){
   const rec=!!shot.rec,clip=shot.clip,rt=recType(),probe=new File([new Blob(['x'],{type:'image/png'})],'x.png',{type:'image/png'});
   card.hidden=!!clip;vid.hidden=!clip;$('sh-bar').hidden=!rec;$('sh-sub').hidden=rec||!!clip;
-  $('sh-png').hidden=!!clip;$('sh-png').disabled=rec;$('sh-rec').hidden=!!clip||!rt||reduce;$('sh-rec').disabled=rec;$('sh-rec').textContent=rec?'Recording…':'Record clip';
-  $('sh-save').hidden=$('sh-again').hidden=!clip;$('sh-send').hidden=rec||!canSend(clip?shFile(clip.blob,clip.ext):probe);$('sh-send').textContent=clip?'Share clip…':'Share picture…';
+  $('sh-png').hidden=!!clip;$('sh-png').disabled=rec;$('sh-rec').hidden=!!clip||!rt||reduce;$('sh-rec').disabled=rec;$('sh-rec').textContent=L(rec?'Recording…':'Record clip');
+  $('sh-save').hidden=$('sh-again').hidden=!clip;$('sh-send').hidden=rec||!canSend(clip?shFile(clip.blob,clip.ext):probe);$('sh-send').textContent=L(clip?'Share clip…':'Share picture…');
   const held=sel&&simOf(sel)&&simOf(sel).manual&&!shot.board;
-  $('sh-n').textContent=rec?'Recording. Keep this tab in front.':clip?`Clip ready: ${(clip.blob.size/1048576).toFixed(1)} MB ${clip.ext.toUpperCase()}.${clip.ext==='webm'?' X only takes MP4: Chrome and Safari record that.':''}`
-    :rt&&!reduce?`The clip is ${held?'six seconds of your inputs running through the circuit':'eight seconds of the circuits computing'}.`:'A 16:9 picture of what is on the map.';
+  $('sh-n').textContent=rec?L('Recording. Keep this tab in front.'):clip?L('Clip ready: {0} MB {1}.',(clip.blob.size/1048576).toFixed(1),clip.ext.toUpperCase())+(clip.ext==='webm'?L(' X only takes MP4: Chrome and Safari record that.'):'')
+    :rt&&!reduce?L(held?'The clip is six seconds of your inputs running through the circuit.':'The clip is eight seconds of the circuits computing.'):L('A 16:9 picture of what is on the map.');
 }
 function record(){
   const type=recType(),s=simOf(sel);if(!type||shot.rec)return;
@@ -939,7 +1002,7 @@ function paintCard(now){
   g.strokeStyle='#fff';g.lineWidth=2;g.lineCap='round';g.strokeRect(27,19,22,22);g.fillStyle='#fff';g.fillRect(33,25,10,10);g.beginPath();
   for(const q of [32,38,44]){g.moveTo(q,13);g.lineTo(q,18);g.moveTo(q,42);g.lineTo(q,47);g.moveTo(21,q-8);g.lineTo(26,q-8);g.moveTo(50,q-8);g.lineTo(55,q-8);}g.stroke();
   text('TAPEOUT',66,35,`italic 800 29px ${FD}`,'#fff',.3);text('ATLAS',66+width('TAPEOUT ',`italic 800 29px ${FD}`,.3),35,`italic 800 29px ${FD}`,'#1a0409',.3);
-  text('PROOF-OF-DESIGN BOARD · BNB CHAIN',66,50,`600 11px ${FD}`,'rgba(255,255,255,.88)',1.8);
+  text(L('PROOF-OF-DESIGN BOARD · BNB CHAIN'),66,50,`600 11px ${FD}`,'rgba(255,255,255,.88)',1.8);
   const host=location.host.replace(/^www\./,''),path=location.hash.length>1&&location.hash.length<=20?'/'+location.hash:'';
   text(path,SW-30,38,`500 15px ${FM}`,'#aab1c8',0,'right');text(host,SW-30-width(path,`500 15px ${FM}`),38,`700 23px ${FD}`,'#fff',1,'right');
   // caption panel
@@ -948,25 +1011,25 @@ function paintCard(now){
   g.strokeStyle='#272d45';g.lineWidth=1;g.strokeRect(x0+.5,y0+.5,pw-1,ph-1);g.fillStyle=T.vac;g.fillRect(x0,y0,6,ph);
   let eyebrow,title,stats=[],rightW=0;const xr=x0+pw-26,c=shot.board?null:b.circ[board],sim=shot.board?null:b.sim[board];
   if(shot.board){const h=isW(spot)&&st.hby.get(spot);
-    if(h){eyebrow=`CHAMPION · ${B.label.toUpperCase()} PROCESSOR`;title=short(spot);stats=[[h.n,h.n===1?'BLOCK':'BLOCKS'],[h.day.toFixed(1),'BEM A DAY'],['#'+h.rank,`OF ${st.holders.length} CHAMPIONS`]];}
-    else{eyebrow=spot==='vacant'?'BLOCKS NOBODY HOLDS':spot==='floor'?'BLOCKS WHERE A SEARCH FOUND NOTHING CHEAPER':mode==='own'?'WHO HOLDS WHAT':'EVERY CHAMPION CIRCUIT, COMPUTING LIVE';title=`${B.label} BOARD`;
-      stats=[[st.n,'BLOCKS'],[st.holders.length,'CHAMPIONS'],[fmt(st.g),'GATES'],['7,200','BEM A DAY']];}}
-  else{eyebrow=`BLOCK ${id3} · ${D.fam[t.fam].toUpperCase()}${board!=='tapeout'?' · '+B.label.toUpperCase():''}`;title=t.en;
-    if(r){const s=r.s;stats=[[fmt(s.g),s.s?'GATES':'NAND'],[s.d,s.d===1?'LEVEL DEEP':'LEVELS DEEP'],[r.day<10?r.day.toFixed(2):r.day.toFixed(1),'BEM A DAY'],[r.days,r.days===1?'DAY HELD':'DAYS HELD'],[short(s.own),'CHAMPION']];}
-    else stats=[['VACANT',`ON ${B.label.toUpperCase()}`]];}
+    if(h){eyebrow=L('CHAMPION · {0} PROCESSOR',B.label.toUpperCase());title=short(spot);stats=[[h.n,L(h.n===1?'BLOCK':'BLOCKS')],[h.day.toFixed(1),L('BEM A DAY')],['#'+h.rank,L('OF {0} CHAMPIONS',st.holders.length)]];}
+    else{eyebrow=L(spot==='vacant'?'BLOCKS NOBODY HOLDS':spot==='floor'?'BLOCKS WHERE A SEARCH FOUND NOTHING CHEAPER':mode==='own'?'WHO HOLDS WHAT':'EVERY CHAMPION CIRCUIT, COMPUTING LIVE');title=L('{0} BOARD',B.label);
+      stats=[[st.n,L('BLOCKS')],[st.holders.length,L('CHAMPIONS')],[fmt(st.g),L('GATES')],['7,200',L('BEM A DAY')]];}}
+  else{eyebrow=`${L('Block {0}',id3).toUpperCase()} · ${L(D.fam[t.fam]).toUpperCase()}${board!=='tapeout'?' · '+B.label.toUpperCase():''}`;title=nameOf(t);
+    if(r){const s=r.s;stats=[[fmt(s.g),L(s.s?'GATES':'NAND')],[s.d,L(s.d===1?'LEVEL DEEP':'LEVELS DEEP')],[r.day<10?r.day.toFixed(2):r.day.toFixed(1),L('BEM A DAY')],[r.days,L(r.days===1?'DAY HELD':'DAYS HELD')],[short(s.own),L('CHAMPION')]];}
+    else stats=[[L('VACANT'),L('ON {0}',B.label.toUpperCase())]];}
   // right side of the caption: the equation where the block has a reading, otherwise its input and output lamps
   if(c&&sim){
     const inp=sim.manual?sim.inp:sim.val.subarray(2,2+c.nIn),out=sim.val.subarray(c.S-c.nOut),rd=c.reading,arrived=reduce||now-sim.t0>=c.maxCol*Math.min(70,sim.period*0.5/c.maxCol);
-    if(rd){const v=rd.f.map(([o,l])=>Readings.field(inp,o,l)),res=arrived?Readings.result(rd,v,out,c.nOut):'…';
-      const parts=rd.parts.map(p=>typeof p==='number'?[String(v[p]),'#fff']:p==='?'?[' '+res+' ',T.hot]:[p,'#aab1c8']);if(!rd.rel)parts.push([rd.kind===2?' → ':' = ','#aab1c8'],[res,T.hot]);
+    if(rd){const v=rd.f.map(([o,l])=>Readings.field(inp,o,l)),res=arrived?RZ(Readings.result(rd,v,out,c.nOut)):'…';
+      const parts=rd.parts.map(p=>typeof p==='number'?[String(v[p]),'#fff']:p==='?'?[' '+res+' ',T.hot]:[partZ(p),'#aab1c8']);if(!rd.rel)parts.push([rd.kind===2?' → ':' = ','#aab1c8'],[res,T.hot]);
       let fs=54;const tot=()=>parts.reduce((a,[sx])=>a+width(sx,`italic 800 ${fs}px ${FD}`),0);while(fs>26&&tot()>500)fs-=2;rightW=tot();
       let x=xr-rightW;for(const [sx,col] of parts){text(sx,x,y0+ph/2+fs*0.34,`italic 800 ${fs}px ${FD}`,col);x+=width(sx,`italic 800 ${fs}px ${FD}`);}
-      text(sim.manual?'YOUR INPUTS, COMPUTED BY THE CHAMPION CIRCUIT':'LIVE: RANDOM INPUTS',xr,y0+ph-18,`600 11.5px ${FD}`,'#7b83a0',1.6,'right');}
+      text(L(sim.manual?'YOUR INPUTS, COMPUTED BY THE CHAMPION CIRCUIT':'LIVE: RANDOM INPUTS'),xr,y0+ph-18,`600 11.5px ${FD}`,'#7b83a0',1.6,'right');}
     else{const lw=c.nIn>20||c.nOut>20?6:9,gap=3,rowW=n=>n*(lw+gap)+Math.floor((n-1)/4)*5;rightW=Math.max(rowW(c.nIn),rowW(c.nOut),150)+40;
       const row=(label,bits,from,n,y)=>{text(label,xr-rightW,y+11,`500 10px ${FM}`,'#7b83a0',1.4);let x=xr-rowW(n);
         for(let i=n-1;i>=0;i--){const on=bits[from+i];g.fillStyle=on?T.hot:'#232941';if(on){g.shadowColor=T.hot;g.shadowBlur=8;}g.save();g.transform(1,0,-0.25,1,x+lw*.5,y);g.fillRect(-lw*.5,0,lw,14);g.restore();g.shadowBlur=0;x+=lw+gap+(i%4===0&&i?5:0);}};
-      if(c.nIn)row('IN',inp,0,c.nIn,y0+40);else text('CLOCK TICK '+sim.step,xr,y0+52,`500 13px ${FM}`,'#aab1c8',1,'right');
-      row('OUT',arrived?out:sim.prev.subarray(c.S-c.nOut),0,c.nOut,y0+74);}
+      if(c.nIn)row(L('IN'),inp,0,c.nIn,y0+40);else text(L('CLOCK TICK {0}',sim.step),xr,y0+52,`500 13px ${FM}`,'#aab1c8',1,'right');
+      row(L('OUT'),arrived?out:sim.prev.subarray(c.S-c.nOut),0,c.nOut,y0+74);}
   }
   const lw=pw-52-(rightW?rightW+36:0);
   text(eyebrow,x0+28,y0+31,`700 15px ${FD}`,T.vac,2);
@@ -981,8 +1044,8 @@ function paintCard(now){
 $('sh-x').onclick=closeShare;shDlg.addEventListener('pointerdown',e=>{if(e.target===shDlg)closeShare();});
 document.addEventListener('keydown',e=>{if(shot&&e.key==='Escape'){e.preventDefault();closeShare();}});
 $('sh-blk').onclick=()=>{shot.board=false;shotFrame();shUi();kick();};$('sh-brd').onclick=()=>{shot.board=true;shotFrame();shUi();kick();};
-$('sh-png').onclick=()=>shPicture(b=>{saveBlob(b,'png');toast('Picture saved');});
-$('sh-rec').onclick=record;$('sh-save').onclick=()=>{saveBlob(shot.clip.blob,shot.clip.ext);toast('Clip saved');};
+$('sh-png').onclick=()=>shPicture(b=>{saveBlob(b,'png');toast(L('Picture saved'));});
+$('sh-rec').onclick=record;$('sh-save').onclick=()=>{saveBlob(shot.clip.blob,shot.clip.ext);toast(L('Clip saved'));};
 $('sh-again').onclick=()=>{dropClip();shUi();kick();};
 $('sh-link').onclick=copyLink;
 $('sh-send').onclick=()=>{const go=f=>navigator.share({files:[f],title:'TapeOut Atlas',url:location.href}).catch(()=>{});
@@ -996,7 +1059,7 @@ cv.addEventListener('pointerdown',e=>{touched=true;cv.setPointerCapture(e.pointe
 cv.addEventListener('pointermove',e=>{
   const p=ptr.get(e.pointerId);
   if(!p){if(e.pointerType==='mouse'){const b=D?hit(e.offsetX,e.offsetY):null;hover=b;
-      if(b){const s=slotOf(b);tip.hidden=false;tip.innerHTML=`<b>${String(b.t.id).padStart(3,'0')}</b>${esc(b.t.en)}${s?`<small>${short(s.own)}</small>`:'<small>vacant</small>'}`;const tw=tip.offsetWidth;tip.style.left=Math.min(e.offsetX,cw-tw-24)+'px';tip.style.top=Math.min(e.offsetY,ch-44)+'px';}else tip.hidden=true;}
+      if(b){const s=slotOf(b);tip.hidden=false;tip.innerHTML=`<b>${String(b.t.id).padStart(3,'0')}</b>${esc(nameOf(b.t))}${s?`<small>${short(s.own)}</small>`:`<small>${L('vacant')}</small>`}`;const tw=tip.offsetWidth;tip.style.left=Math.min(e.offsetX,cw-tw-24)+'px';tip.style.top=Math.min(e.offsetY,ch-44)+'px';}else tip.hidden=true;}
     return;}
   const dx=e.offsetX-p[0],dy=e.offsetY-p[1];ptr.set(e.pointerId,[e.offsetX,e.offsetY]);moved+=Math.abs(dx)+Math.abs(dy);
   if(ptr.size===1){view={k:view.k,x:view.x+dx,y:view.y+dy};anim=null;dirty=true;}
@@ -1040,16 +1103,36 @@ async function load(){
     if(r.ok){const d=await r.json();if(d&&d.boards)return d;}}catch(e){}
   const r=await fetch('atlas-data.json');if(!r.ok)throw new Error(r.status);return r.json();
 }
-const ago=t=>{const m=Math.max(0,Math.round((Date.now()/1000-t)/60));return m<2?'just now':m<120?m+' minutes ago':m<2880?Math.round(m/60)+' hours ago':Math.round(m/1440)+' days ago';};
+// The legend and the note on where the data comes from: built once the data is in, and again when the language changes.
+function aside(){
+  $('legend').innerHTML=D.fam.map((n,f)=>`<li><i style="background:${m1(f)}"></i>${esc(L(n))}</li>`).join('');
+  $('src').textContent=L('Snapshot of BNB Chain block {0}, {1} UTC, {2}. Champions, circuits, owners and the BEM price are read straight from the chain. Earnings assume {3} total verified weight{4}.',
+    D.meta.block,D.meta.time.replace('T',' ').slice(0,16),ago(D.meta.built),fmt(D.meta.totalVerifWeight),D.meta.bemUsd?L(' and ${0} per BEM',D.meta.bemUsd.toFixed(2)):'');
+}
+// Language switch. Static text carries data-l (its English text is the key, or a named key for text with markup); attributes carry data-la.
+// A Chinese browser starts in Chinese, anyone else in English; the choice made with the switch, or a zh / en part in the link, is remembered.
+for(const el of document.querySelectorAll('[data-l]'))el._en=el.dataset.l?el.innerHTML:el.textContent;
+for(const el of document.querySelectorAll('[data-la]'))el._ea=el.getAttribute(el.dataset.la);
+function setLang(l,keep){
+  lang=l==='zh'?'zh':'en';root.lang=lang==='zh'?'zh-CN':'en';if(keep)try{localStorage.setItem('atlas-lang',lang);}catch(e){}
+  $('l-en').setAttribute('aria-pressed',lang==='en');$('l-zh').setAttribute('aria-pressed',lang==='zh');
+  for(const el of document.querySelectorAll('[data-l]')){if(el.dataset.l)el.innerHTML=lang==='zh'&&ZH[el.dataset.l]||el._en;else el.textContent=L(el._en);}
+  for(const el of document.querySelectorAll('[data-la]'))el.setAttribute(el.dataset.la,L(el._ea));
+  if(D){aside();panels();if(sel)select(sel,false);if(shot)shUi();dirty=true;kick();}
+}
+$('l-en').onclick=()=>setLang('en',true);$('l-zh').onclick=()=>setLang('zh',true);
+{let saved=null;try{saved=localStorage.getItem('atlas-lang');}catch(e){}
+  const inLink=(/(?:^#|\/)(zh|en)(?:\/|$)/.exec(location.hash.toLowerCase())||[])[1];
+  setLang(inLink||saved||(/^zh/i.test(navigator.language||'')?'zh':'en'),!!inLink);}
+const ago=t=>{const m=Math.max(0,Math.round((Date.now()/1000-t)/60));return m<2?L('just now'):m<120?L('{0} minutes ago',m):m<2880?L('{0} hours ago',Math.round(m/60)):L('{0} days ago',Math.round(m/1440));};
 load().then(d=>{
   D=d;free=freeRect();layoutDie();stats();panels();
-  $('legend').innerHTML=D.fam.map((n,f)=>`<li><i style="background:${m1(f)}"></i>${esc(n)}</li>`).join('');
-  $('src').textContent=`Snapshot of BNB Chain block ${D.meta.block}, ${D.meta.time.replace('T',' ').slice(0,16)} UTC, ${ago(D.meta.built)}. Champions, circuits, owners and the BEM price are read straight from the chain. Earnings assume ${fmt(D.meta.totalVerifWeight)} total verified weight${D.meta.bemUsd?' and $'+D.meta.bemUsd.toFixed(2)+' per BEM':''}.`;
+  aside();
   select(blocks.find(b=>b.t.id===61)||blocks[0],false);
   // Opened from a link: restore it. A block link shows the whole chip first, then flies in.
   const to=applyState(readHash());live=true;resize();kick();
   if(to)setTimeout(()=>{if(!touched){zoomTo(to,1300);kick();setTimeout(()=>pulse(to),1350);}},600);
-}).catch(()=>{unit.innerHTML='<div class="u-head"><p class="eyebrow">Reading the board</p><h2>The circuit data did not load</h2><p class="meta">Reload the page to try again.</p></div>';});
+}).catch(()=>{unit.innerHTML=`<div class="u-head"><p class="eyebrow">${L('Reading the board')}</p><h2>${L('The circuit data did not load')}</h2><p class="meta">${L('Reload the page to try again.')}</p></div>`;});
 })();
 </script>
 </body>

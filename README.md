@@ -22,6 +22,8 @@ seconds and the signal ripples through the NAND gates from left to right.
   It saves as a 1920×1080 PNG or as a 6–8 second MP4 recorded in the browser; on phones it can go straight to the
   share sheet. Nothing is uploaded anywhere.
 - **Latest takeovers**, most recent first.
+- **English and Chinese.** A switch in the top bar; a browser set to Chinese starts in Chinese. The Chinese task names
+  are the protocol's own, as published by tapeout.net, and the interface terms follow tapeout.net's Chinese interface.
 - **Search marks.** A corner flag on blocks where an exhaustive solver run found no cheaper circuit.
   A gold flag means proven optimal at any depth. What exactly was searched for each task is in `proofs.json`.
 - **Vacant blocks**, hatched: tasks nobody holds on that processor, with what they would pay.
@@ -39,6 +41,7 @@ or with the Copy link button next to the block's name.
 | `/#vacant`, `/#searched` | the vacant blocks, or the ones with a search mark |
 | `/#owners` | the map coloured by wallet |
 | `/#061/in-110d` | block 61 held on your inputs (hex; input 0 is the lowest bit): here 13 × 17 |
+| `/#zh/061`, `/#en/061` | the same in Chinese or in English, whatever the reader's browser is set to |
 
 Parts combine with slashes in any order, for example `/#behemoth/0x…/145`.
 Pasting a full address into the search field does the same as a wallet link.
@@ -93,6 +96,6 @@ Earnings are an estimate: block weight divided by total verified weight, times 7
 - `tasks.json` — the 267 tasks with English names; `tools/make_tasks.py` regenerates it.
 - `proofs.json` — results of our exhaustive searches: for which tasks nothing cheaper exists, and in what sense.
 - `og.png` — the picture shown when the link is shared.
-- `fonts/` — the three typefaces (Barlow, Barlow Condensed, JetBrains Mono; SIL Open Font License), served from the site itself so the page loads nothing from other servers.
+- `fonts/` — the three typefaces (Barlow, Barlow Condensed, JetBrains Mono; SIL Open Font License), served from the site itself so the page loads nothing from other servers. They are Latin only: Chinese text uses the reader's system font.
 
 This is an independent community project and is not affiliated with the TapeOut team.
