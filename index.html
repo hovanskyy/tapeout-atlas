@@ -74,7 +74,7 @@ a{color:inherit}
 .top{position:absolute;z-index:5;top:0;left:0;right:0;min-height:var(--top-h);display:flex;flex-wrap:wrap;align-items:center;gap:0 calc(12*var(--u));
   padding:0 var(--gut-r) 0 0;background:var(--bar);border-bottom:1px solid var(--stroke)}
 .top>.seg,.tools{margin-block:calc(9*var(--u))}
-.logo{display:flex;align-items:center;gap:calc(11*var(--u));min-width:0;margin-right:auto;align-self:stretch;padding:calc(8*var(--u)) calc(46*var(--u)) calc(8*var(--u)) max(calc(18*var(--u)),env(safe-area-inset-left,0px));
+.logo{display:flex;align-items:center;gap:calc(11*var(--u));min-width:0;align-self:stretch;padding:calc(8*var(--u)) calc(46*var(--u)) calc(8*var(--u)) max(calc(18*var(--u)),env(safe-area-inset-left,0px));
   background:var(--accent);clip-path:polygon(0 0,100% 0,calc(100% - calc(26*var(--u))) 100%,0 100%)}
 .mark{width:calc(30*var(--u));height:calc(30*var(--u));flex:none;color:#fff}
 .wm{display:flex;flex-direction:column;min-width:0}
@@ -237,7 +237,7 @@ h2{margin:calc(4*var(--u)) 0 0;font-family:var(--display);font-weight:800;font-s
 :lang(zh) .wm span{letter-spacing:.08em}
 :lang(zh) .io{grid-template-columns:auto minmax(0,1fr)}:lang(zh) .io>span{white-space:nowrap}
 :lang(zh) #takes button{grid-template-columns:auto minmax(0,1fr) auto}:lang(zh) #takes .n{font-size:calc(17*var(--u));white-space:nowrap}
-.seg.lang button{padding-inline:calc(11*var(--u))}
+.seg.lang{margin-right:auto}   /* beside the logo, apart from the map controls; pushes those to the right */
 
 @media (max-width:1380px){.hint{display:none}}
 @media (max-width:1180px){#unit{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}.u-side{grid-column:1/-1;flex-direction:row;align-items:stretch}.feed{flex:1 1 0}.acts{flex:0 0 calc(200*var(--u));flex-direction:column}}
@@ -248,8 +248,17 @@ h2{margin:calc(4*var(--u)) 0 0;font-family:var(--display);font-weight:800;font-s
   .top{position:static;order:1;padding:0 0 calc(10*var(--u));gap:calc(8*var(--u))}.stage{order:2}.status{order:3}#unit{order:4}.side{order:5}
   .logo{flex:1 1 100%;clip-path:none;padding-right:calc(16*var(--u))}
   .seg{flex:1 1 auto}.seg button{flex:1}
-  .top>.seg,.tools{margin:0 var(--gut-r) 0 var(--gut-l)}
-  .tools{flex:1 1 100%}.search{flex:1 1 calc(140*var(--u))}#q{width:100%}
+  .logo{padding-right:calc(108*var(--u))}.wm{overflow:hidden}.wm span{letter-spacing:.1em;overflow:hidden;text-overflow:ellipsis}   /* room for the switch */
+  .top>.seg.lang{position:absolute;z-index:6;top:calc(12*var(--u));right:var(--gut-r);margin:0;flex:none}
+  .seg.lang button{flex:none;background:rgba(10,4,6,.28);color:#fff}.seg.lang button[aria-pressed="true"]{background:#fff;color:#0b0c14}
+  /* Whole map shrinks to an icon and rides on the processor row; colouring and search share the next one */
+  #fit{flex:none;width:calc(44*var(--u));padding:0;font-size:0}
+  #fit::before{content:"";width:calc(18*var(--u));height:calc(18*var(--u));background:currentColor;
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6.5V2h4.5M11.5 2H16v4.5M16 11.5V16h-4.5M6.5 16H2v-4.5'/%3E%3C/svg%3E") center/contain no-repeat;
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6.5V2h4.5M11.5 2H16v4.5M16 11.5V16h-4.5M6.5 16H2v-4.5'/%3E%3C/svg%3E") center/contain no-repeat}
+  .tools{display:contents}
+  .top>.seg:not(.lang){order:1;margin:0 0 0 var(--gut-l)}#fit{order:2;margin:0 var(--gut-r) 0 0}
+  .tools>.seg{order:3;margin:0 0 0 var(--gut-l);flex:none}.tools>.seg button{padding-inline:calc(12*var(--u))}.search{order:4;margin:0 var(--gut-r) 0 0;flex:1 1 calc(140*var(--u))}#q{width:100%}
   .stage{position:relative;inset:auto;height:min(62vh,120vw);min-height:calc(340*var(--u))}
   .status{position:static;margin:calc(10*var(--u)) var(--gut-r) 0 var(--gut-l)}
   .hint,.zoom{display:none}
@@ -281,6 +290,7 @@ h2{margin:calc(4*var(--u)) 0 0;font-family:var(--display);font-weight:800;font-s
       </svg>
       <div class="wm"><strong>TapeOut <em>Atlas</em></strong><span data-l>Proof-of-Design board · BNB Chain</span></div>
     </div>
+    <div class="seg mini lang" role="group" data-la="aria-label" aria-label="Language"><button type="button" id="l-en" aria-pressed="true" lang="en">EN</button><button type="button" id="l-zh" aria-pressed="false" lang="zh-CN">中文</button></div>
     <div class="seg" role="group" data-la="aria-label" aria-label="Processor">
       <button type="button" id="b-tapeout" aria-pressed="true">TapeOut<i>×1</i></button>
       <button type="button" id="b-behemoth" aria-pressed="false">Behemoth<i>×6</i></button>
@@ -293,7 +303,6 @@ h2{margin:calc(4*var(--u)) 0 0;font-family:var(--display);font-weight:800;font-s
       <label class="search"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="M13.5 13.5 17 17"/></svg>
         <span class="vh" data-l>Find a circuit or a wallet</span><input id="q" type="search" data-la="placeholder" placeholder="Circuit or wallet" autocomplete="off" spellcheck="false"></label>
       <button type="button" class="btn" id="fit" data-l>Whole map</button>
-      <div class="seg lang" role="group" data-la="aria-label" aria-label="Language"><button type="button" id="l-en" aria-pressed="true" lang="en">EN</button><button type="button" id="l-zh" aria-pressed="false" lang="zh-CN">中文</button></div>
     </div>
   </header>
 
