@@ -84,5 +84,6 @@ Earnings are an estimate: block weight divided by total verified weight, times 7
 - `tasks.json` — the 267 tasks with English names; `tools/make_tasks.py` regenerates it.
 - `proofs.json` — results of our exhaustive searches: for which tasks nothing cheaper exists, and in what sense.
 - `og.png` — the picture shown when the link is shared.
+- `fonts/` — the three typefaces (Barlow, Barlow Condensed, JetBrains Mono; SIL Open Font License), served from the site itself so the page loads nothing from other servers.
 
 This is an independent community project and is not affiliated with the TapeOut team.
