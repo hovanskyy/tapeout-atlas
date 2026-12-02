@@ -17,6 +17,10 @@ seconds and the signal ripples through the NAND gates from left to right.
   (13 × 17 on the 8×8 multiplier), and watch the champion's circuit compute the answer. Clocked circuits can be
   stepped one tick at a time. A reading such as "A × B" is never taken from the task's name: it is offered only
   when the circuit itself agrees with it on every test input.
+- **Picture and clip.** "Picture & clip" next to a block's name makes a 16:9 card of that block, or of the whole
+  board with a wallet's blocks lit: a caption, the numbers, what the circuit is computing, and the site's address.
+  It saves as a 1920×1080 PNG or as a 6–8 second MP4 recorded in the browser; on phones it can go straight to the
+  share sheet. Nothing is uploaded anywhere.
 - **Latest takeovers**, most recent first.
 - **Search marks.** A corner flag on blocks where an exhaustive solver run found no cheaper circuit.
   A gold flag means proven optimal at any depth. What exactly was searched for each task is in `proofs.json`.

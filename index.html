@@ -63,7 +63,7 @@ a{color:inherit}
 #die{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 #die.drag{cursor:grabbing}
 #tip{position:absolute;pointer-events:none;white-space:nowrap;font-size:calc(13*var(--u));padding:calc(5*var(--u)) calc(10*var(--u));background:#151929;border-left:3px solid var(--accent);border-radius:0 calc(4*var(--u)) calc(4*var(--u)) 0;transform:translate(calc(14*var(--u)),calc(14*var(--u)));z-index:3}
-#toast{position:fixed;z-index:9;right:var(--gut-r);top:calc(var(--top-real,var(--top-h)) + calc(14*var(--u)));max-width:calc(100vw - calc(32*var(--u)));pointer-events:none;
+#toast{position:fixed;z-index:30;right:var(--gut-r);top:calc(var(--top-real,var(--top-h)) + calc(14*var(--u)));max-width:calc(100vw - calc(32*var(--u)));pointer-events:none;
   padding:calc(9*var(--u)) calc(16*var(--u));background:#151929;border-left:3px solid var(--accent);border-radius:0 calc(4*var(--u)) calc(4*var(--u)) 0;font-weight:600;font-size:calc(14*var(--u));box-shadow:0 calc(8*var(--u)) calc(28*var(--u)) rgba(0,0,0,.55)}
 #tip b{font-family:var(--mono);font-weight:500;color:var(--die-num);margin-right:calc(7*var(--u))}
 #tip small{color:var(--muted);margin-left:calc(8*var(--u));font-family:var(--mono);font-size:max(calc(9.5*var(--u)),calc(11*var(--u)))}
@@ -157,7 +157,9 @@ h3::before{content:"";width:calc(5*var(--u));height:calc(17*var(--u));background
 .chip.tier[data-tier="legendary"]{--tier:#ffb72e}.chip.tier[data-tier="epic"]{--tier:#b98cff}.chip.tier[data-tier="rare"]{--tier:#52b1ff}
 .eyebrow{margin:0;font-family:var(--display);font-weight:700;font-size:calc(15*var(--u));letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
 h2{margin:calc(4*var(--u)) 0 0;font-family:var(--display);font-weight:800;font-style:italic;font-size:calc(42*var(--u));line-height:.92;letter-spacing:.005em;text-transform:uppercase;text-wrap:balance;overflow-wrap:anywhere}
-.lnk{display:inline-flex;align-items:center;gap:calc(5*var(--u));margin:calc(-6*var(--u)) 0 calc(-6*var(--u)) calc(12*var(--u));padding:calc(6*var(--u)) 0;border:0;background:none;cursor:pointer;vertical-align:bottom;
+.eyebrow{display:flex;flex-wrap:wrap;align-items:center;gap:calc(3*var(--u)) calc(14*var(--u))}
+.lnks{display:inline-flex;gap:calc(14*var(--u))}   /* the two share buttons stay together: beside the block number, or under it */
+.lnk{display:inline-flex;align-items:center;gap:calc(5*var(--u));margin:calc(-6*var(--u)) 0;padding:calc(6*var(--u)) 0;border:0;background:none;cursor:pointer;vertical-align:bottom;
   font:inherit;font-size:calc(13*var(--u));letter-spacing:inherit;text-transform:inherit;white-space:nowrap;color:var(--faint);transition:color .15s}
 .lnk:hover{color:var(--text)}
 .lnk svg{width:calc(13*var(--u));height:calc(13*var(--u));flex:none}
@@ -212,6 +214,17 @@ h2{margin:calc(4*var(--u)) 0 0;font-family:var(--display);font-weight:800;font-s
 .floor b{font-weight:700;font-size:max(calc(9.5*var(--u)),calc(12*var(--u)));letter-spacing:.14em;text-transform:uppercase;color:var(--ok);margin-right:calc(8*var(--u))}
 .floor[data-k="proved"]{border-left-color:var(--gold);background:color-mix(in srgb,var(--gold) 8%,transparent)}.floor[data-k="proved"] b{color:var(--gold)}
 .u-side .note{margin:0;font-size:max(calc(9.5*var(--u)),calc(12.5*var(--u)));color:var(--muted)}
+
+/* ---------- share: a 16:9 card of the current view, saved as a picture or a short clip ---------- */
+.share{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:calc(16*var(--u));background:rgba(4,5,9,.97);overflow:auto}
+.sh-box{width:min(100%,calc(1000*var(--u)));display:flex;flex-direction:column;gap:calc(12*var(--u))}
+.sh-box .card-h{margin:0}
+#sh-x{width:calc(40*var(--u));padding:0;font-size:calc(22*var(--u))}
+#sh-cv,#sh-vid{display:block;width:100%;height:auto;aspect-ratio:16/9;border:1px solid var(--stroke);border-radius:calc(4*var(--u));background:#06070c}
+.sh-bar{height:calc(4*var(--u));background:#232941;overflow:hidden}.sh-bar i{display:block;height:100%;width:0;background:var(--accent)}
+.sh-row{display:flex;flex-wrap:wrap;align-items:center;gap:calc(8*var(--u))}
+.sh-row .note{margin:0 0 0 auto;text-align:right;flex:1 1 calc(220*var(--u))}
+.sh-box .btn:disabled{opacity:.45;cursor:default}
 
 @media (max-width:1380px){.hint{display:none}}
 @media (max-width:1180px){#unit{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}.u-side{grid-column:1/-1;flex-direction:row;align-items:stretch}.feed{flex:1 1 0}.acts{flex:0 0 calc(200*var(--u));flex-direction:column}}
@@ -307,6 +320,26 @@ h2{margin:calc(4*var(--u)) 0 0;font-family:var(--display);font-weight:800;font-s
     </section>
     <p class="credit">Made for <a href="https://tapeout.net" target="_blank" rel="noopener">tapeout.net</a> users with love by <a href="https://x.com/Alex_TGH" target="_blank" rel="noopener">Alex Hovansky</a></p>
   </aside>
+</div>
+
+<div class="share" id="share" role="dialog" aria-modal="true" aria-labelledby="sh-t" hidden>
+  <div class="card sh-box">
+    <div class="card-h"><h3 id="sh-t">Picture &amp; clip</h3>
+      <div class="seg mini" role="group" aria-label="What the card shows" id="sh-sub"><button type="button" id="sh-blk" aria-pressed="true">This block</button><button type="button" id="sh-brd" aria-pressed="false">Whole board</button></div>
+      <button type="button" class="btn" id="sh-x" aria-label="Close">×</button></div>
+    <canvas id="sh-cv" width="1280" height="720" aria-label="Preview of the card"></canvas>
+    <video id="sh-vid" muted loop playsinline controls hidden></video>
+    <div class="sh-bar" id="sh-bar" hidden><i></i></div>
+    <div class="sh-row">
+      <button type="button" class="btn primary" id="sh-png">Save picture</button>
+      <button type="button" class="btn" id="sh-rec">Record clip</button>
+      <button type="button" class="btn primary" id="sh-save" hidden>Save clip</button>
+      <button type="button" class="btn" id="sh-send" hidden>Share…</button>
+      <button type="button" class="btn" id="sh-again" hidden>Back</button>
+      <button type="button" class="btn" id="sh-link">Copy link</button>
+      <p class="note" id="sh-n" aria-live="polite"></p>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -455,7 +488,7 @@ const fmt=n=>Math.round(n).toLocaleString('en-US');
 const short=a=>a.slice(0,6)+'…'+a.slice(-4);
 const narrow=()=>matchMedia('(max-width:900px)').matches;
 let D=null,board='tapeout',blocks=[],groups=[],WW=1600,WH=1000,view={k:1,x:0,y:0},fitK=1,dpr=1,cw=0,ch=0,free={x:0,y:0,w:100,h:100};
-let sel=null,hover=null,matches=null,dirty=true,anim=null,touched=false,S={},mode='circ',spot=null,lbTab='holders';
+let sel=null,hover=null,matches=null,dirty=true,anim=null,touched=false,S={},mode='circ',spot=null,lbTab='holders',shot=null;
 
 // The part of the stage not covered by chrome; the map is fitted into it.
 function freeRect(){
@@ -465,8 +498,8 @@ function freeRect(){
   const x0=sd.right-s.left+16,x1=cw-16,y0=Math.max(st.bottom,t.bottom)-s.top+12,y1=u.top-s.top-14;
   return {x:x0,y:y0,w:Math.max(x1-x0,80),h:Math.max(y1-y0,80)};
 }
-function layoutDie(){
-  const aspect=Math.min(2.1,Math.max(0.62,free.w/free.h));WW=1600;WH=WW/aspect;
+function layoutDie(maxA=2.1){
+  const aspect=Math.min(maxA,Math.max(0.62,free.w/free.h));WW=1600;WH=WW/aspect;
   const inset=58,byFam=D.fam.map((name,f)=>({name,f,items:[],w:0}));
   if(!blocks.length)blocks=D.tasks.map(t=>{const gt=(D.boards.tapeout.slots[t.id]||{}).g||0,gb=(D.boards.behemoth.slots[t.id]||{}).g||0;return {t,w:Math.max(gt,gb)+10,circ:{},sim:{}};});
   for(const b of blocks){byFam[b.t.fam].items.push(b);byFam[b.t.fam].w+=b.w;}
@@ -489,6 +522,7 @@ const colOf=s=>{const h=S[board]&&S[board].hby.get(s.own);return h?h.col:REST;};
 const fitView=()=>({k:fitK,x:free.x+(free.w-WW*fitK)/2,y:free.y+(free.h-WH*fitK)/2});
 
 function resize(){
+  if(shot)return;   // the share card owns the canvas while its dialog is open
   root.style.setProperty('--top-real',topEl.offsetHeight+'px');
   const r=stage.getBoundingClientRect();dpr=Math.min(window.devicePixelRatio||1,2);cw=Math.max(r.width,50);ch=Math.max(r.height,50);
   for(const c of [cv,sc]){c.width=Math.round(cw*dpr);c.height=Math.round(ch*dpr);}
@@ -618,7 +652,7 @@ function drawLive(now){
     }
   }
   ctx.globalCompositeOperation='source-over';
-  for(const [b,col,lw] of [[hover,T.ink,1],[sel,T.sel,2]]){if(!b)continue;const f=frame(b);ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.strokeRect(f.bx-2,f.by-2,f.bw+4,f.bh+4);}
+  for(const [b,col,lw] of [[hover,T.ink,1],[sel,T.sel,2]]){if(!b||(shot&&shot.board))continue;const f=frame(b);ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.strokeRect(f.bx-2,f.by-2,f.bw+4,f.bh+4);}
 }
 
 let running=false;const kick=()=>{if(!running){running=true;requestAnimationFrame(tick);}};
@@ -632,6 +666,7 @@ function tick(now){
     Core.stepSim(c,sim,rnd(c.nIn));sim.t0=now;sim.next=now+sim.period;if(b===sel)readout();}
   if(dirty){renderStatic();dirty=false;}
   drawLive(now);
+  if(shot)paintCard(now);
   if(!document.hidden&&(!reduce||anim))requestAnimationFrame(tick);else running=false;
 }
 
@@ -697,7 +732,7 @@ const FLOOR={proved:['Proven optimal','No cheaper circuit exists at any depth: f
 function select(b,zoom){
   if(sel&&sel!==b)release(sel);
   sel=b;dirty=true;if(!b)return;sync();circuitOf(b);const t=b.t,B=D.boards[board],st=S[board],r=st.by.get(b),fam=D.fam[t.fam];
-  const head=`<p class="eyebrow">Block ${String(t.id).padStart(3,'0')} · ${esc(fam)}<button type="button" class="lnk" id="cp" title="Copy a link that opens the map exactly like this"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6.8 9.2a3 3 0 0 0 4.2 0l2.2-2.2a3 3 0 0 0-4.2-4.2l-.9.9"/><path d="M9.2 6.8a3 3 0 0 0-4.2 0L2.8 9a3 3 0 0 0 4.2 4.2l.9-.9"/></svg>Copy link</button></p><h2>${esc(t.en)}</h2><p class="meta">${t.kind==='seq'?'Sequential, clocked':'Combinational'} · ${t.nIn} input${t.nIn===1?'':'s'}, ${t.nOut} output${t.nOut===1?'':'s'}</p>`;
+  const head=`<p class="eyebrow">Block ${String(t.id).padStart(3,'0')} · ${esc(fam)}<span class="lnks"><button type="button" class="lnk" id="cp" title="Copy a link that opens the map exactly like this"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6.8 9.2a3 3 0 0 0 4.2 0l2.2-2.2a3 3 0 0 0-4.2-4.2l-.9.9"/><path d="M9.2 6.8a3 3 0 0 0-4.2 0L2.8 9a3 3 0 0 0 4.2 4.2l.9-.9"/></svg>Copy link</button><button type="button" class="lnk" id="shr" title="Make a picture or a short clip of this view to post"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="3" width="13" height="10" rx="1.5"/><path d="M6.6 5.9v4.2L10.2 8z" fill="currentColor" stroke="none"/></svg>Picture &amp; clip</button></span></p><h2>${esc(t.en)}</h2><p class="meta">${t.kind==='seq'?'Sequential, clocked':'Combinational'} · ${t.nIn} input${t.nIn===1?'':'s'}, ${t.nOut} output${t.nOut===1?'':'s'}</p>`;
   const stat=(k,v,p,hi)=>`<li${hi?' class="hi"':''}><span class="k">${k}</span><b class="v">${v}</b><i class="bar" style="--p:${p.toFixed(3)}"></i></li>`;
   if(!r){ // vacant: say why if known, and what the block would pay with the circuit that holds the same task on the other processor
     const V=(B.vacant||{})[t.id]||{},ok=Object.keys(D.boards).find(k=>k!==board),O=D.boards[ok],os=O.slots[t.id];
@@ -810,6 +845,7 @@ function copyLink(){
 const flip=el=>{const s=simOf(sel);if(!s)return;hold(sel);const inp=s.inp.slice();inp[+el.dataset.b]^=1;drive(sel,inp);};
 unit.addEventListener('click',e=>{
   if(e.target.closest('#cp'))return copyLink();
+  if(e.target.closest('#shr'))return openShare();
   if(!sel||!simOf(sel))return;const l=e.target.closest('#led-in i');
   if(l)flip(l);
   else if(e.target.closest('#stp'))clock(sel);
@@ -823,7 +859,124 @@ unit.addEventListener('input',e=>{
   hold(sel);const inp=s.inp.slice();for(let j=0;j<len;j++)inp[off+j]=Math.floor(v/2**j)%2;drive(sel,inp);
 });
 unit.addEventListener('focusout',e=>{if(e.target.closest('.eq input'))readout();});
-addEventListener('hashchange',()=>{if(!D)return;const o=readHash(),to=applyState(o);if(to)zoomTo(to);else if(o&&o.spot)$('fit').click();kick();});
+addEventListener('hashchange',()=>{if(!D)return;if(shot)closeShare();const o=readHash(),to=applyState(o);if(to)zoomTo(to);else if(o&&o.spot)$('fit').click();kick();});
+
+// Share. A 16:9 card of what is on the map: the selected block or the whole board, with a caption and the site's address,
+// saved as a picture or recorded as a short clip. While the dialog is open the map canvas is rendered at the card's size and
+// framing instead of the window's; closing puts everything back. Nothing leaves the browser.
+const shDlg=$('share'),card=$('sh-cv'),cg=card.getContext('2d'),vid=$('sh-vid'),SW=1280,SH=720;
+const REC=['video/mp4;codecs=avc1.640028','video/mp4;codecs=avc1.42E01F','video/mp4','video/webm;codecs=vp9','video/webm'];
+const recType=()=>typeof MediaRecorder!=='undefined'&&card.captureStream?REC.find(t=>MediaRecorder.isTypeSupported(t)):null;
+function shotSize(K){shot.K=K;cw=SW;ch=SH;dpr=K;for(const c of [cv,sc,card]){c.width=SW*K;c.height=SH*K;}dirty=true;}
+function shotFrame(){ // put the subject in the part of the card left clear by the top bar and the caption
+  free={x:30,y:86,w:SW-60,h:SH-86-184};anim=null;dirty=true;
+  if(shot.board){layoutDie(2.8);fitK=Math.min(free.w/WW,free.h/WH);view=fitView();filter();}
+  else{matches=null;const [x,y,w,h]=sel.rect,k=Math.min(70,0.92*Math.min(free.w/w,free.h/h));view={k,x:free.x+free.w/2-(x+w/2)*k,y:free.y+free.h/2-(y+h/2)*k};}
+  $('sh-blk').setAttribute('aria-pressed',!shot.board);$('sh-brd').setAttribute('aria-pressed',!!shot.board);
+}
+function openShare(){
+  if(shot||!D||!sel)return;live=true;sync();hover=null;tip.hidden=true;
+  shot={K:1,board:!!spot||mode==='own',opener:document.activeElement,saved:{view,touched,rects:blocks.map(b=>b.rect),groups,WW,WH}};
+  shDlg.hidden=false;$('app').inert=true;shotSize(1);shotFrame();shUi();$('sh-png').focus();kick();
+  if(document.fonts&&document.fonts.load)Promise.all(['italic 800 50px','700 20px','600 13px'].map(f=>document.fonts.load(f+' "Barlow Condensed"'))).then(()=>{dirty=true;kick();});
+}
+function closeShare(){
+  if(!shot)return;const s=shot.saved,op=shot.opener;if(shot.rec){shot.rec.cancel=true;try{shot.rec.mr.stop();}catch(e){}}
+  dropClip();shot=null;shDlg.hidden=true;$('app').inert=false;
+  blocks.forEach((b,i)=>{b.rect=s.rects[i];});groups=s.groups;WW=s.WW;WH=s.WH;view=s.view;touched=s.touched;anim=null;
+  filter();resize();kick();const back=$('shr')||op;if(back&&back.focus)back.focus();
+}
+function dropClip(){if(shot&&shot.clip){vid.pause();vid.removeAttribute('src');vid.load();URL.revokeObjectURL(shot.clip.url);shot.clip=null;}}
+function shName(ext){return 'tapeout-atlas-'+(shot.board?(isW(spot)?spot.slice(0,6)+spot.slice(-4):board):String(sel.t.id).padStart(3,'0')+(board!=='tapeout'?'-'+board:''))+'.'+ext;}
+const shFile=(blob,ext)=>new File([blob],shName(ext),{type:blob.type}),canSend=f=>!!(navigator.canShare&&navigator.canShare({files:[f]}));
+function saveBlob(blob,ext){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=shName(ext);document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
+// The picture is one frame rendered at one and a half times the preview size, 1920 x 1080.
+function shPicture(then){shotSize(1.5);const now=performance.now();renderStatic();dirty=false;drawLive(now);paintCard(now);card.toBlob(b=>{if(b)then(b);},'image/png');shotSize(1);kick();}
+function shUi(){
+  const rec=!!shot.rec,clip=shot.clip,rt=recType(),probe=new File([new Blob(['x'],{type:'image/png'})],'x.png',{type:'image/png'});
+  card.hidden=!!clip;vid.hidden=!clip;$('sh-bar').hidden=!rec;$('sh-sub').hidden=rec||!!clip;
+  $('sh-png').hidden=!!clip;$('sh-png').disabled=rec;$('sh-rec').hidden=!!clip||!rt||reduce;$('sh-rec').disabled=rec;$('sh-rec').textContent=rec?'Recording…':'Record clip';
+  $('sh-save').hidden=$('sh-again').hidden=!clip;$('sh-send').hidden=rec||!canSend(clip?shFile(clip.blob,clip.ext):probe);$('sh-send').textContent=clip?'Share clip…':'Share picture…';
+  const held=sel&&simOf(sel)&&simOf(sel).manual&&!shot.board;
+  $('sh-n').textContent=rec?'Recording. Keep this tab in front.':clip?`Clip ready: ${(clip.blob.size/1048576).toFixed(1)} MB ${clip.ext.toUpperCase()}.${clip.ext==='webm'?' X only takes MP4: Chrome and Safari record that.':''}`
+    :rt&&!reduce?`The clip is ${held?'six seconds of your inputs running through the circuit':'eight seconds of the circuits computing'}.`:'A 16:9 picture of what is on the map.';
+}
+function record(){
+  const type=recType(),s=simOf(sel);if(!type||shot.rec)return;
+  const held=!!(s&&s.manual)&&!shot.board,dur=held?6000:8000,now=performance.now(),chunks=[],mr=new MediaRecorder(card.captureStream(30),{mimeType:type,videoBitsPerSecond:8e6});
+  mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+  mr.onstop=()=>{if(!shot||!shot.rec)return;const cancel=shot.rec.cancel;shot.rec=null;
+    if(!cancel&&chunks.length){const blob=new Blob(chunks,{type:type.split(';')[0]});shot.clip={blob,ext:type.includes('mp4')?'mp4':'webm',url:URL.createObjectURL(blob)};vid.src=shot.clip.url;vid.play().catch(()=>{});}
+    shUi();};
+  shot.rec={mr,t0:now,dur,pulses:held?[500,3300]:[]};
+  if(s&&!held)s.next=now+400;                                   // make sure a fresh input arrives early in the clip
+  const v=view,f=0.94,cx=free.x+free.w/2,cy=free.y+free.h/2;     // a slow push-in over the whole clip
+  view={k:v.k*f,x:cx-(cx-v.x)*f,y:cy-(cy-v.y)*f};go(v,true,dur);
+  mr.start();shUi();kick();
+}
+// The card's own drawing, over the map: the brand bar, and a caption with the block's name, its numbers and what it is computing.
+function paintCard(now){
+  const g=cg,K=shot.K,b=sel,t=b.t,B=D.boards[board],st=S[board],r=st.by.get(b),FD=FONT_D,FM=FONT_M,id3=String(t.id).padStart(3,'0');
+  const text=(str,x,y,font,col,ls,align)=>{g.font=font;g.fillStyle=col;if('letterSpacing' in g)g.letterSpacing=(ls||0)+'px';g.textAlign=align||'left';g.fillText(str,x,y);g.textAlign='left';if('letterSpacing' in g)g.letterSpacing='0px';};
+  const width=(str,font,ls)=>{g.font=font;if('letterSpacing' in g)g.letterSpacing=(ls||0)+'px';const w=g.measureText(str).width;if('letterSpacing' in g)g.letterSpacing='0px';return w;};
+  g.setTransform(K,0,0,K,0,0);g.textBaseline='alphabetic';
+  const bg=g.createRadialGradient(SW*.62,SH*.36,0,SW*.62,SH*.36,SW*.62);bg.addColorStop(0,'#171b38');bg.addColorStop(1,'#06070c');g.fillStyle=bg;g.fillRect(0,0,SW,SH);
+  g.drawImage(cv,0,0,SW,SH);
+  // top bar: the mark, the name, and where to find it
+  g.fillStyle='rgba(12,14,25,.97)';g.fillRect(0,0,SW,60);g.fillStyle='#272d45';g.fillRect(0,60,SW,1);
+  g.fillStyle=T.vac;g.beginPath();g.moveTo(0,0);g.lineTo(326,0);g.lineTo(300,60);g.lineTo(0,60);g.closePath();g.fill();
+  g.strokeStyle='#fff';g.lineWidth=2;g.lineCap='round';g.strokeRect(27,19,22,22);g.fillStyle='#fff';g.fillRect(33,25,10,10);g.beginPath();
+  for(const q of [32,38,44]){g.moveTo(q,13);g.lineTo(q,18);g.moveTo(q,42);g.lineTo(q,47);g.moveTo(21,q-8);g.lineTo(26,q-8);g.moveTo(50,q-8);g.lineTo(55,q-8);}g.stroke();
+  text('TAPEOUT',66,35,`italic 800 29px ${FD}`,'#fff',.3);text('ATLAS',66+width('TAPEOUT ',`italic 800 29px ${FD}`,.3),35,`italic 800 29px ${FD}`,'#1a0409',.3);
+  text('PROOF-OF-DESIGN BOARD · BNB CHAIN',66,50,`600 11px ${FD}`,'rgba(255,255,255,.88)',1.8);
+  const host=location.host.replace(/^www\./,''),path=location.hash.length>1&&location.hash.length<=20?'/'+location.hash:'';
+  text(path,SW-30,38,`500 15px ${FM}`,'#aab1c8',0,'right');text(host,SW-30-width(path,`500 15px ${FM}`),38,`700 23px ${FD}`,'#fff',1,'right');
+  // caption panel
+  const x0=24,y0=SH-160,pw=SW-48,ph=136;
+  const pg=g.createLinearGradient(0,y0,0,y0+ph);pg.addColorStop(0,'rgba(22,26,43,.97)');pg.addColorStop(1,'rgba(14,17,29,.97)');g.fillStyle=pg;g.fillRect(x0,y0,pw,ph);
+  g.strokeStyle='#272d45';g.lineWidth=1;g.strokeRect(x0+.5,y0+.5,pw-1,ph-1);g.fillStyle=T.vac;g.fillRect(x0,y0,6,ph);
+  let eyebrow,title,stats=[],rightW=0;const xr=x0+pw-26,c=shot.board?null:b.circ[board],sim=shot.board?null:b.sim[board];
+  if(shot.board){const h=isW(spot)&&st.hby.get(spot);
+    if(h){eyebrow=`CHAMPION · ${B.label.toUpperCase()} PROCESSOR`;title=short(spot);stats=[[h.n,h.n===1?'BLOCK':'BLOCKS'],[h.day.toFixed(1),'BEM A DAY'],['#'+h.rank,`OF ${st.holders.length} CHAMPIONS`]];}
+    else{eyebrow=spot==='vacant'?'BLOCKS NOBODY HOLDS':spot==='floor'?'BLOCKS WHERE A SEARCH FOUND NOTHING CHEAPER':mode==='own'?'WHO HOLDS WHAT':'EVERY CHAMPION CIRCUIT, COMPUTING LIVE';title=`${B.label} BOARD`;
+      stats=[[st.n,'BLOCKS'],[st.holders.length,'CHAMPIONS'],[fmt(st.g),'GATES'],['7,200','BEM A DAY']];}}
+  else{eyebrow=`BLOCK ${id3} · ${D.fam[t.fam].toUpperCase()}${board!=='tapeout'?' · '+B.label.toUpperCase():''}`;title=t.en;
+    if(r){const s=r.s;stats=[[fmt(s.g),s.s?'GATES':'NAND'],[s.d,s.d===1?'LEVEL DEEP':'LEVELS DEEP'],[r.day<10?r.day.toFixed(2):r.day.toFixed(1),'BEM A DAY'],[r.days,r.days===1?'DAY HELD':'DAYS HELD'],[short(s.own),'CHAMPION']];}
+    else stats=[['VACANT',`ON ${B.label.toUpperCase()}`]];}
+  // right side of the caption: the equation where the block has a reading, otherwise its input and output lamps
+  if(c&&sim){
+    const inp=sim.manual?sim.inp:sim.val.subarray(2,2+c.nIn),out=sim.val.subarray(c.S-c.nOut),rd=c.reading,arrived=reduce||now-sim.t0>=c.maxCol*Math.min(70,sim.period*0.5/c.maxCol);
+    if(rd){const v=rd.f.map(([o,l])=>Readings.field(inp,o,l)),res=arrived?Readings.result(rd,v,out,c.nOut):'…';
+      const parts=rd.parts.map(p=>typeof p==='number'?[String(v[p]),'#fff']:p==='?'?[' '+res+' ',T.hot]:[p,'#aab1c8']);if(!rd.rel)parts.push([rd.kind===2?' → ':' = ','#aab1c8'],[res,T.hot]);
+      let fs=54;const tot=()=>parts.reduce((a,[sx])=>a+width(sx,`italic 800 ${fs}px ${FD}`),0);while(fs>26&&tot()>500)fs-=2;rightW=tot();
+      let x=xr-rightW;for(const [sx,col] of parts){text(sx,x,y0+ph/2+fs*0.34,`italic 800 ${fs}px ${FD}`,col);x+=width(sx,`italic 800 ${fs}px ${FD}`);}
+      text(sim.manual?'YOUR INPUTS, COMPUTED BY THE CHAMPION CIRCUIT':'LIVE: RANDOM INPUTS',xr,y0+ph-18,`600 11.5px ${FD}`,'#7b83a0',1.6,'right');}
+    else{const lw=c.nIn>20||c.nOut>20?6:9,gap=3,rowW=n=>n*(lw+gap)+Math.floor((n-1)/4)*5;rightW=Math.max(rowW(c.nIn),rowW(c.nOut),150)+40;
+      const row=(label,bits,from,n,y)=>{text(label,xr-rightW,y+11,`500 10px ${FM}`,'#7b83a0',1.4);let x=xr-rowW(n);
+        for(let i=n-1;i>=0;i--){const on=bits[from+i];g.fillStyle=on?T.hot:'#232941';if(on){g.shadowColor=T.hot;g.shadowBlur=8;}g.save();g.transform(1,0,-0.25,1,x+lw*.5,y);g.fillRect(-lw*.5,0,lw,14);g.restore();g.shadowBlur=0;x+=lw+gap+(i%4===0&&i?5:0);}};
+      if(c.nIn)row('IN',inp,0,c.nIn,y0+40);else text('CLOCK TICK '+sim.step,xr,y0+52,`500 13px ${FM}`,'#aab1c8',1,'right');
+      row('OUT',arrived?out:sim.prev.subarray(c.S-c.nOut),0,c.nOut,y0+74);}
+  }
+  const lw=pw-52-(rightW?rightW+36:0);
+  text(eyebrow,x0+28,y0+31,`700 15px ${FD}`,T.vac,2);
+  let fs=50;const tf=()=>`italic 800 ${fs}px ${FD}`,TT=title.startsWith('0x')?title:title.toUpperCase();while(fs>24&&width(TT,tf(),.4)>lw)fs-=2;text(TT,x0+28,y0+38+fs*0.84,tf(),'#f5f2ec',.4);
+  let x=x0+28;const sy=y0+ph-17;
+  for(const [v,k] of stats){const wv=width(String(v),`700 19px ${FD}`,.4),wk=width(k,`600 12px ${FD}`,1.5);if(x+wv+6+wk>x0+28+lw)break;
+    text(String(v),x,sy,`700 19px ${FD}`,'#f5f2ec',.4);text(k,x+wv+6,sy,`600 12px ${FD}`,'#7b83a0',1.5);x+=wv+6+wk+20;}
+  // recording: replay the held inputs on cue, show progress, stop on time
+  const rec=shot.rec;if(rec){const e=now-rec.t0;while(rec.pulses.length&&e>=rec.pulses[0]){rec.pulses.shift();pulse(sel);}
+    $('sh-bar').firstElementChild.style.width=Math.min(100,e/rec.dur*100)+'%';if(e>=rec.dur&&rec.mr.state==='recording')rec.mr.stop();}
+}
+$('sh-x').onclick=closeShare;shDlg.addEventListener('pointerdown',e=>{if(e.target===shDlg)closeShare();});
+document.addEventListener('keydown',e=>{if(shot&&e.key==='Escape'){e.preventDefault();closeShare();}});
+$('sh-blk').onclick=()=>{shot.board=false;shotFrame();shUi();kick();};$('sh-brd').onclick=()=>{shot.board=true;shotFrame();shUi();kick();};
+$('sh-png').onclick=()=>shPicture(b=>{saveBlob(b,'png');toast('Picture saved');});
+$('sh-rec').onclick=record;$('sh-save').onclick=()=>{saveBlob(shot.clip.blob,shot.clip.ext);toast('Clip saved');};
+$('sh-again').onclick=()=>{dropClip();shUi();kick();};
+$('sh-link').onclick=copyLink;
+$('sh-send').onclick=()=>{const go=f=>navigator.share({files:[f],title:'TapeOut Atlas',url:location.href}).catch(()=>{});
+  if(shot.clip)go(shFile(shot.clip.blob,shot.clip.ext));else shPicture(b=>go(shFile(b,'png')));};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&shot&&shot.rec){shot.rec.cancel=true;try{shot.rec.mr.stop();}catch(e){}}});
 
 // pointer: drag to pan, pinch to zoom, click to select
 const ptr=new Map();let moved=0,pinch=0;
