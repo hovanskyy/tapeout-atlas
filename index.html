@@ -190,9 +190,11 @@ h2{margin:calc(4*var(--u)) 0 0;font-family:var(--display);font-weight:800;font-s
 .io{display:grid;grid-template-columns:calc(30*var(--u)) minmax(0,1fr);gap:calc(10*var(--u));align-items:start;padding:calc(8*var(--u)) calc(12*var(--u))}
 .io+.io{border-top:1px solid var(--stroke)}
 .io>span{font-family:var(--mono);font-size:max(calc(9.5*var(--u)),calc(10*var(--u)));letter-spacing:.14em;text-transform:uppercase;color:var(--faint);padding-top:1px}
-.leds{display:flex;flex-wrap:wrap;gap:calc(5*var(--u)) calc(4*var(--u));min-height:calc(12*var(--u));font-family:var(--mono);font-size:max(calc(9.5*var(--u)),calc(12*var(--u)));color:var(--muted)}
+.leds{display:flex;flex-wrap:wrap;gap:calc(7*var(--u)) calc(16*var(--u));min-height:calc(12*var(--u));font-family:var(--mono);font-size:max(calc(9.5*var(--u)),calc(12*var(--u)));color:var(--muted)}
 .leds i{width:calc(8*var(--u));height:calc(12*var(--u));border-radius:1px;transform:skewX(-14deg);background:#232941;transition:background .12s,box-shadow .12s}
-.leds i.g{margin-left:calc(7*var(--u))}
+.grp{display:inline-flex;flex-wrap:wrap;gap:calc(5*var(--u)) calc(7*var(--u));border-radius:2px;outline:1px solid transparent;outline-offset:calc(4*var(--u));transition:outline-color .12s}
+.grp.hl{outline-color:var(--hot)}   /* the bits of the number whose field is under the pointer or being typed in */
+.nib{display:inline-flex;gap:calc(4*var(--u))}
 .leds i.on{background:var(--hot);box-shadow:0 0 calc(8*var(--u)) color-mix(in srgb,var(--hot) 75%,transparent)}
 .leds.mid i{width:calc(9*var(--u));height:calc(14*var(--u))}.leds.big i{width:calc(14*var(--u));height:calc(17*var(--u))}
 /* input lamps are switches: each one flips a bit */
@@ -671,16 +673,21 @@ function tick(now){
 }
 
 function hit(px,py){const wx=(px-view.x)/view.k,wy=(py-view.y)/view.k;for(const b of blocks){const [x,y,w,h]=b.rect;if(wx>=x&&wx<=x+w&&wy>=y&&wy<=y+h)return b;}return null;}
-// One lamp per bit, most significant first, grouped in fours.
-function lamps(el,n,set){el.textContent='';el.classList.add(...(n<=8?['big']:n<=16?['mid']:[]),...(set?['set']:[]));
-  for(let i=n-1;i>=0;i--){const s=document.createElement('i');if((i+1)%4===0&&i!==n-1)s.className='g';
-    if(set){s.dataset.b=i;s.tabIndex=0;s.setAttribute('role','switch');s.setAttribute('aria-label','Input bit '+i);}el.appendChild(s);}}
-function light(el,v,from,n){const k=el.children;for(let j=0;j<k.length;j++)k[j].classList.toggle('on',!!v[from+n-1-j]);}
+// One lamp per bit, most significant first, in fours.
+// Where the block has a reading, the input lamps are grouped by its numbers, in the order the equation shows them: fields = [[offset, bits], ...].
+function lamps(el,n,set,fields){
+  el.textContent='';el._k=null;el.classList.add(...(n<=8?['big']:n<=16?['mid']:[]),...(set?['set']:[]));
+  for(const [f,[off,len]] of (fields||[[0,n]]).entries()){const gr=document.createElement('span');gr.className='grp';if(fields)gr.dataset.f=f;let nib=null;
+    for(let i=len-1;i>=0;i--){if(!nib||(i+1)%4===0){nib=document.createElement('span');nib.className='nib';gr.appendChild(nib);}
+      const s=document.createElement('i');s.dataset.b=off+i;if(set){s.tabIndex=0;s.setAttribute('role','switch');s.setAttribute('aria-label','Input bit '+(off+i));}nib.appendChild(s);}
+    el.appendChild(gr);}
+}
+function light(el,v,from){for(const k of el._k||(el._k=el.querySelectorAll('i')))k.classList.toggle('on',!!v[from+ +k.dataset.b]);}
 function readout(){
   const b=sel;if(!b)return;const c=b.circ[board],sim=b.sim[board],li=$('led-in'),lo=$('led-out');if(!c||!lo)return;
   const inp=sim.manual?sim.inp:sim.val.subarray(2,2+c.nIn);
-  if(c.nIn){light(li,inp,0,c.nIn);if(sim.manual)for(const k of li.children)k.setAttribute('aria-checked',k.classList.contains('on'));}else li.textContent='clock tick '+sim.step;
-  light(lo,sim.val,c.S-c.nOut,c.nOut);
+  if(c.nIn){light(li,inp,0);if(sim.manual)for(const k of li._k)k.setAttribute('aria-checked',k.classList.contains('on'));}else li.textContent='clock tick '+sim.step;
+  light(lo,sim.val,c.S-c.nOut);
   const rd=c.reading,eq=$('eq');
   if(rd&&eq){const v=rd.f.map(([o,l])=>Readings.field(inp,o,l));
     for(const el of eq.querySelectorAll('input'))if(document.activeElement!==el)el.value=v[+el.dataset.f];
@@ -764,7 +771,7 @@ function select(b,zoom){
           :`<p class="try">${c.nIn?(clocked(b)?'Click the In lamps to set the inputs, then Step to tick the clock yourself.':'Click the In lamps to set the inputs yourself.'):'Press Step to tick the clock yourself.'}</p>`}</div>
       <div class="acts"><button type="button" class="btn primary" id="zb">Zoom in</button><button type="button" class="btn" id="sp" aria-pressed="${spot===s.own}">Champion's blocks · ${h.n}</button></div></div>
     ${s.floor?`<p class="floor" data-k="${s.floor}"><b>${FLOOR[s.floor][0]}</b>${FLOOR[s.floor][1]}</p>`:''}`;
-  if(c.nIn)lamps($('led-in'),c.nIn,true);lamps($('led-out'),c.nOut);feed();readout();
+  if(c.nIn)lamps($('led-in'),c.nIn,true,rd&&rd.f);lamps($('led-out'),c.nOut);feed();readout();
   $('zb').onclick=()=>{zoomTo(b);kick();};$('sp').onclick=()=>{spotlight(s.own);kick();};if(zoom)zoomTo(b);
 }
 function panels(){
@@ -859,6 +866,10 @@ unit.addEventListener('input',e=>{
   hold(sel);const inp=s.inp.slice();for(let j=0;j<len;j++)inp[off+j]=Math.floor(v/2**j)%2;drive(sel,inp);
 });
 unit.addEventListener('focusout',e=>{if(e.target.closest('.eq input'))readout();});
+// pointing at a number, or typing in it, outlines the lamps that are its bits
+for(const [ev,on] of [['focusin',1],['mouseover',1],['focusout',0],['mouseout',0]])unit.addEventListener(ev,e=>{
+  const el=e.target.closest&&e.target.closest('.eq input'),g=el&&unit.querySelector('.grp[data-f="'+el.dataset.f+'"]');
+  if(g)g.classList.toggle('hl',!!on||(ev==='mouseout'&&document.activeElement===el));});
 addEventListener('hashchange',()=>{if(!D)return;if(shot)closeShare();const o=readHash(),to=applyState(o);if(to)zoomTo(to);else if(o&&o.spot)$('fit').click();kick();});
 
 // Share. A 16:9 card of what is on the map: the selected block or the whole board, with a caption and the site's address,
