@@ -17,10 +17,12 @@ seconds and the signal ripples through the NAND gates from left to right.
   (13 × 17 on the 8×8 multiplier), and watch the champion's circuit compute the answer. Clocked circuits can be
   stepped one tick at a time. A reading such as "A × B" is never taken from the task's name: it is offered only
   when the circuit itself agrees with it on every test input.
-- **Picture and clip.** "Picture & clip" next to a block's name makes a 16:9 card of that block, or of the whole
+- **Picture and clip.** "Picture & clip" next to a block's name makes a card of that block, or of the whole
   board with a wallet's blocks lit: a caption, the numbers, what the circuit is computing, and the site's address.
-  It saves as a 1920×1080 PNG or as a 6–8 second MP4 recorded in the browser; on phones it can go straight to the
+  It saves as a 1920×1260 PNG or as a 6–8 second MP4 recorded in the browser; on phones it can go straight to the
   share sheet. Nothing is uploaded anywhere.
+- **One map for everyone.** The chip has a single shape and tiling: a block sits in the same place on a wide monitor,
+  on a phone and on the cards. The map is scaled to fit the screen, never rearranged.
 - **Latest takeovers**, most recent first.
 - **English and Chinese.** A switch in the top bar; a browser set to Chinese starts in Chinese. The Chinese task names
   are the protocol's own, as published by tapeout.net, and the interface terms follow tapeout.net's Chinese interface.

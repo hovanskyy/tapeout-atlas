@@ -219,12 +219,12 @@ h2{margin:calc(4*var(--u)) 0 0;font-family:var(--display);font-weight:800;font-s
 .floor[data-k="proved"]{border-left-color:var(--gold);background:color-mix(in srgb,var(--gold) 8%,transparent)}.floor[data-k="proved"] b{color:var(--gold)}
 .u-side .note{margin:0;font-size:max(calc(9.5*var(--u)),calc(12.5*var(--u)));color:var(--muted)}
 
-/* ---------- share: a 16:9 card of the current view, saved as a picture or a short clip ---------- */
+/* ---------- share: a card of the current view, saved as a picture or a short clip ---------- */
 .share{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:calc(16*var(--u));background:rgba(4,5,9,.97);overflow:auto}
 .sh-box{width:min(100%,calc(1000*var(--u)));display:flex;flex-direction:column;gap:calc(12*var(--u))}
 .sh-box .card-h{margin:0}
 #sh-x{width:calc(40*var(--u));padding:0;font-size:calc(22*var(--u))}
-#sh-cv,#sh-vid{display:block;width:100%;height:auto;aspect-ratio:16/9;border:1px solid var(--stroke);border-radius:calc(4*var(--u));background:#06070c}
+#sh-cv,#sh-vid{display:block;width:100%;height:auto;aspect-ratio:1280/840;border:1px solid var(--stroke);border-radius:calc(4*var(--u));background:#06070c}
 .sh-bar{height:calc(4*var(--u));background:#232941;overflow:hidden}.sh-bar i{display:block;height:100%;width:0;background:var(--accent)}
 .sh-row{display:flex;flex-wrap:wrap;align-items:center;gap:calc(8*var(--u))}
 .sh-row .note{margin:0 0 0 auto;text-align:right;flex:1 1 calc(220*var(--u))}
@@ -259,7 +259,7 @@ h2{margin:calc(4*var(--u)) 0 0;font-family:var(--display);font-weight:800;font-s
   .tools{display:contents}
   .top>.seg:not(.lang){order:1;margin:0 0 0 var(--gut-l)}#fit{order:2;margin:0 var(--gut-r) 0 0}
   .tools>.seg{order:3;margin:0 0 0 var(--gut-l);flex:none}.tools>.seg button{padding-inline:calc(12*var(--u))}.search{order:4;margin:0 var(--gut-r) 0 0;flex:1 1 calc(140*var(--u))}#q{width:100%}
-  .stage{position:relative;inset:auto;height:min(62vh,120vw);min-height:calc(340*var(--u))}
+  .stage{position:relative;inset:auto;height:calc((100vw - 16px)/2.1 + 16px)}   /* as tall as the chip is at this width */
   .status{position:static;margin:calc(10*var(--u)) var(--gut-r) 0 var(--gut-l)}
   .hint,.zoom{display:none}
   #toast{top:auto;left:var(--gut-l);bottom:calc(16*var(--u) + env(safe-area-inset-bottom,0px));text-align:center}
@@ -350,7 +350,7 @@ h2{margin:calc(4*var(--u)) 0 0;font-family:var(--display);font-weight:800;font-s
     <div class="card-h"><h3 id="sh-t" data-l>Picture &amp; clip</h3>
       <div class="seg mini" role="group" data-la="aria-label" aria-label="What the card shows" id="sh-sub"><button type="button" id="sh-blk" aria-pressed="true" data-l>This block</button><button type="button" id="sh-brd" aria-pressed="false" data-l>Whole board</button></div>
       <button type="button" class="btn" id="sh-x" data-la="aria-label" aria-label="Close">×</button></div>
-    <canvas id="sh-cv" width="1280" height="720" data-la="aria-label" aria-label="Preview of the card"></canvas>
+    <canvas id="sh-cv" width="1280" height="840" data-la="aria-label" aria-label="Preview of the card"></canvas>
     <video id="sh-vid" muted loop playsinline controls hidden></video>
     <div class="sh-bar" id="sh-bar" hidden><i></i></div>
     <div class="sh-row">
@@ -546,7 +546,7 @@ const ZH={
   'Link copied':'链接已复制','Copy the link from the address bar':'请从地址栏复制链接','Picture saved':'图片已保存','Clip saved':'短片已保存',
   'This block':'当前模块','Whole board':'全图','Save picture':'保存图片','Record clip':'录制短片','Recording…':'录制中…','Save clip':'保存短片','Back':'返回','Share clip…':'分享短片…','Share picture…':'分享图片…',
   'Recording. Keep this tab in front.':'正在录制，请保持此标签页在前台。','Clip ready: {0} MB {1}.':'短片已就绪：{0} MB {1}。',' X only takes MP4: Chrome and Safari record that.':' X 只接受 MP4：请用 Chrome 或 Safari 录制。',
-  'The clip is six seconds of your inputs running through the circuit.':'短片时长 6 秒：你的输入流过整个电路。','The clip is eight seconds of the circuits computing.':'短片时长 8 秒：电路实时运算。','A 16:9 picture of what is on the map.':'当前画面的 16:9 图片。',
+  'The clip is six seconds of your inputs running through the circuit.':'短片时长 6 秒：你的输入流过整个电路。','The clip is eight seconds of the circuits computing.':'短片时长 8 秒：电路实时运算。','A picture of what is on the map.':'当前画面的图片。',
   'Snapshot of BNB Chain block {0}, {1} UTC, {2}. Champions, circuits, owners and the BEM price are read straight from the chain. Earnings assume {3} total verified weight{4}.':'BNB Chain 区块 {0} 的快照，{1} UTC，{2}。榜首、电路、持有人和 BEM 价格均直接读取自链上。日产按已验证池总权重 {3}{4} 估算。',
   ' and ${0} per BEM':'、BEM 价格 ${0}','just now':'刚刚','{0} minutes ago':'{0} 分钟前','{0} hours ago':'{0} 小时前','{0} days ago':'{0} 天前',
   // the share card
@@ -572,8 +572,9 @@ function freeRect(){
   const x0=sd.right-s.left+16,x1=cw-16,y0=Math.max(st.bottom,t.bottom)-s.top+12,y1=u.top-s.top-14;
   return {x:x0,y:y0,w:Math.max(x1-x0,80),h:Math.max(y1-y0,80)};
 }
-function layoutDie(maxA=2.1){
-  const aspect=Math.min(maxA,Math.max(0.62,free.w/free.h));WW=1600;WH=WW/aspect;
+// The chip has one shape and one tiling, the same on every screen and on the share cards; it is scaled to fit, never re-tiled.
+function layoutDie(){
+  WW=1600;WH=WW/2.1;
   const inset=58,byFam=D.fam.map((name,f)=>({name,f,items:[],w:0}));
   if(!blocks.length)blocks=D.tasks.map(t=>{const gt=(D.boards.tapeout.slots[t.id]||{}).g||0,gb=(D.boards.behemoth.slots[t.id]||{}).g||0;return {t,w:Math.max(gt,gb)+10,circ:{},sim:{}};});
   for(const b of blocks){byFam[b.t.fam].items.push(b);byFam[b.t.fam].w+=b.w;}
@@ -601,8 +602,8 @@ function resize(){
   const r=stage.getBoundingClientRect();dpr=Math.min(window.devicePixelRatio||1,2);cw=Math.max(r.width,50);ch=Math.max(r.height,50);
   for(const c of [cv,sc]){c.width=Math.round(cw*dpr);c.height=Math.round(ch*dpr);}
   free=freeRect();
-  // Until the viewer moves the camera, the map is re-floorplanned to the free area's shape so it always fills it.
-  if(D){const refit=!blocks.length||!touched;if(refit)layoutDie();fitK=Math.min(free.w/WW,free.h/WH);if(refit){view=fitView();anim=null;}}
+  // Until the viewer moves the camera, the whole map is kept fitted into the free area.
+  if(D){if(!groups.length)layoutDie();fitK=Math.min(free.w/WW,free.h/WH);if(!touched){view=fitView();anim=null;}}
   // Resizing a canvas clears it, and observers run after this frame's draw: repaint now so no blank frame is ever shown.
   renderStatic();drawLive(performance.now());dirty=false;
 }
@@ -944,38 +945,36 @@ for(const [ev,on] of [['focusin',1],['mouseover',1],['focusout',0],['mouseout',0
   if(g)g.classList.toggle('hl',!!on||(ev==='mouseout'&&document.activeElement===el));});
 addEventListener('hashchange',()=>{if(!D)return;if(shot)closeShare();const o=readHash(),to=applyState(o);if(to)zoomTo(to);else if(o&&o.spot)$('fit').click();kick();});
 
-// Share. A 16:9 card of what is on the map: the selected block or the whole board, with a caption and the site's address,
+// Share. A card of what is on the map, shaped so that the whole chip fits it edge to edge (1280 x 840): the selected block or the whole board, with a caption and the site's address,
 // saved as a picture or recorded as a short clip. While the dialog is open the map canvas is rendered at the card's size and
 // framing instead of the window's; closing puts everything back. Nothing leaves the browser.
-const shDlg=$('share'),card=$('sh-cv'),cg=card.getContext('2d'),vid=$('sh-vid'),SW=1280,SH=720;
+const shDlg=$('share'),card=$('sh-cv'),cg=card.getContext('2d'),vid=$('sh-vid'),SW=1280,SH=840;
 const REC=['video/mp4;codecs=avc1.640028','video/mp4;codecs=avc1.42E01F','video/mp4','video/webm;codecs=vp9','video/webm'];
 const recType=()=>typeof MediaRecorder!=='undefined'&&card.captureStream?REC.find(t=>MediaRecorder.isTypeSupported(t)):null;
 function shotSize(K){shot.K=K;cw=SW;ch=SH;dpr=K;for(const c of [cv,sc,card]){c.width=SW*K;c.height=SH*K;}dirty=true;}
-function shotFrame(){ // put the subject in the part of the card left clear by the top bar and the caption.
-  // The whole board is tiled afresh for the card's wide shape so it fills the frame; a single block keeps the on-screen tiling.
-  free={x:30,y:86,w:SW-60,h:SH-86-184};anim=null;dirty=true;
-  if(shot.board){layoutDie(2.8);fitK=Math.min(free.w/WW,free.h/WH);view=fitView();filter();}
-  else{const sv=shot.saved;blocks.forEach((b,i)=>{b.rect=sv.rects[i];});groups=sv.groups;WW=sv.WW;WH=sv.WH;   // one block: the tiling the viewer has on screen, so its neighbours are the same
-    matches=null;const [x,y,w,h]=sel.rect,k=Math.min(70,0.92*Math.min(free.w/w,free.h/h));view={k,x:free.x+free.w/2-(x+w/2)*k,y:free.y+free.h/2-(y+h/2)*k};}
+function shotFrame(){ // put the subject in the part of the card left clear by the top bar and the caption; the tiling is the one on screen
+  free={x:30,y:80,w:SW-60,h:SH-80-180};anim=null;dirty=true;
+  if(shot.board){fitK=Math.min(free.w/WW,free.h/WH);view=fitView();filter();}
+  else{matches=null;const [x,y,w,h]=sel.rect,k=Math.min(70,0.92*Math.min(free.w/w,free.h/h));view={k,x:free.x+free.w/2-(x+w/2)*k,y:free.y+free.h/2-(y+h/2)*k};}
   $('sh-blk').setAttribute('aria-pressed',!shot.board);$('sh-brd').setAttribute('aria-pressed',!!shot.board);
 }
 function openShare(){
   if(shot||!D||!sel)return;live=true;sync();hover=null;tip.hidden=true;
-  shot={K:1,board:!!spot||mode==='own',opener:document.activeElement,saved:{view,touched,rects:blocks.map(b=>b.rect),groups,WW,WH}};
+  shot={K:1,board:!!spot||mode==='own',opener:document.activeElement,saved:{view,touched}};
   shDlg.hidden=false;$('app').inert=true;shotSize(1);shotFrame();shUi();$('sh-png').focus();kick();
   if(document.fonts&&document.fonts.load)Promise.all(['italic 800 50px','700 20px','600 13px'].map(f=>document.fonts.load(f+' "Barlow Condensed"'))).then(()=>{dirty=true;kick();});
 }
 function closeShare(){
   if(!shot)return;const s=shot.saved,op=shot.opener;if(shot.rec){shot.rec.cancel=true;try{shot.rec.mr.stop();}catch(e){}}
   dropClip();shot=null;shDlg.hidden=true;$('app').inert=false;
-  blocks.forEach((b,i)=>{b.rect=s.rects[i];});groups=s.groups;WW=s.WW;WH=s.WH;view=s.view;touched=s.touched;anim=null;
+  view=s.view;touched=s.touched;anim=null;
   filter();resize();kick();const back=$('shr')||op;if(back&&back.focus)back.focus();
 }
 function dropClip(){if(shot&&shot.clip){vid.pause();vid.removeAttribute('src');vid.load();URL.revokeObjectURL(shot.clip.url);shot.clip=null;}}
 function shName(ext){return 'tapeout-atlas-'+(shot.board?(isW(spot)?spot.slice(0,6)+spot.slice(-4):board):String(sel.t.id).padStart(3,'0')+(board!=='tapeout'?'-'+board:''))+'.'+ext;}
 const shFile=(blob,ext)=>new File([blob],shName(ext),{type:blob.type}),canSend=f=>!!(navigator.canShare&&navigator.canShare({files:[f]}));
 function saveBlob(blob,ext){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=shName(ext);document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
-// The picture is one frame rendered at one and a half times the preview size, 1920 x 1080.
+// The picture is one frame rendered at one and a half times the preview size, 1920 x 1260.
 function shPicture(then){shotSize(1.5);const now=performance.now();renderStatic();dirty=false;drawLive(now);paintCard(now);card.toBlob(b=>{if(b)then(b);},'image/png');shotSize(1);kick();}
 function shUi(){
   const rec=!!shot.rec,clip=shot.clip,rt=recType(),probe=new File([new Blob(['x'],{type:'image/png'})],'x.png',{type:'image/png'});
@@ -984,7 +983,7 @@ function shUi(){
   $('sh-save').hidden=$('sh-again').hidden=!clip;$('sh-send').hidden=rec||!canSend(clip?shFile(clip.blob,clip.ext):probe);$('sh-send').textContent=L(clip?'Share clip…':'Share picture…');
   const held=sel&&simOf(sel)&&simOf(sel).manual&&!shot.board;
   $('sh-n').textContent=rec?L('Recording. Keep this tab in front.'):clip?L('Clip ready: {0} MB {1}.',(clip.blob.size/1048576).toFixed(1),clip.ext.toUpperCase())+(clip.ext==='webm'?L(' X only takes MP4: Chrome and Safari record that.'):'')
-    :rt&&!reduce?L(held?'The clip is six seconds of your inputs running through the circuit.':'The clip is eight seconds of the circuits computing.'):L('A 16:9 picture of what is on the map.');
+    :rt&&!reduce?L(held?'The clip is six seconds of your inputs running through the circuit.':'The clip is eight seconds of the circuits computing.'):L('A picture of what is on the map.');
 }
 function record(){
   const type=recType(),s=simOf(sel);if(!type||shot.rec)return;
@@ -1087,7 +1086,7 @@ cv.addEventListener('keydown',e=>{const s=60;let used=true;
   else if(e.key==='+'||e.key==='=')zoomAt(cw/2,ch/2,1.4);else if(e.key==='-')zoomAt(cw/2,ch/2,1/1.4);else if(e.key==='Enter'&&sel)zoomTo(sel);else if(e.key==='Escape')go(fitView());else used=false;
   if(used){e.preventDefault();touched=true;dirty=true;kick();}});
 $('zin').onclick=()=>{zoomAt(free.x+free.w/2,free.y+free.h/2,1.6);kick();};$('zout').onclick=()=>{zoomAt(free.x+free.w/2,free.y+free.h/2,1/1.6);kick();};
-$('fit').onclick=()=>{touched=false;if(D){free=freeRect();layoutDie();fitK=Math.min(free.w/WW,free.h/WH);go(fitView());}kick();};
+$('fit').onclick=()=>{touched=false;if(D){free=freeRect();fitK=Math.min(free.w/WW,free.h/WH);go(fitView());}kick();};
 $('b-tapeout').onclick=()=>{setBoard('tapeout');kick();};$('b-behemoth').onclick=()=>{setBoard('behemoth');kick();};
 $('m-circ').onclick=()=>{if(spot&&spot.startsWith('0x'))spot=null;setMode('circ');filter();panels();if(sel)select(sel,false);kick();};$('m-own').onclick=()=>{setMode('own');kick();};
 $('c-fw').onclick=()=>{spotlight('floor');kick();};
