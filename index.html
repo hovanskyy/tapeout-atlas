@@ -57,6 +57,8 @@ a{color:inherit}
 #die{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 #die.drag{cursor:grabbing}
 #tip{position:absolute;pointer-events:none;white-space:nowrap;font-size:calc(13*var(--u));padding:calc(5*var(--u)) calc(10*var(--u));background:#151929;border-left:3px solid var(--accent);border-radius:0 calc(4*var(--u)) calc(4*var(--u)) 0;transform:translate(calc(14*var(--u)),calc(14*var(--u)));z-index:3}
+#toast{position:fixed;z-index:9;right:var(--gut-r);top:calc(var(--top-real,var(--top-h)) + calc(14*var(--u)));max-width:calc(100vw - calc(32*var(--u)));pointer-events:none;
+  padding:calc(9*var(--u)) calc(16*var(--u));background:#151929;border-left:3px solid var(--accent);border-radius:0 calc(4*var(--u)) calc(4*var(--u)) 0;font-weight:600;font-size:calc(14*var(--u));box-shadow:0 calc(8*var(--u)) calc(28*var(--u)) rgba(0,0,0,.55)}
 #tip b{font-family:var(--mono);font-weight:500;color:var(--die-num);margin-right:calc(7*var(--u))}
 #tip small{color:var(--muted);margin-left:calc(8*var(--u));font-family:var(--mono);font-size:max(calc(9.5*var(--u)),calc(11*var(--u)))}
 
@@ -149,6 +151,10 @@ h3::before{content:"";width:calc(5*var(--u));height:calc(17*var(--u));background
 .chip.tier[data-tier="legendary"]{--tier:#ffb72e}.chip.tier[data-tier="epic"]{--tier:#b98cff}.chip.tier[data-tier="rare"]{--tier:#52b1ff}
 .eyebrow{margin:0;font-family:var(--display);font-weight:700;font-size:calc(15*var(--u));letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
 h2{margin:calc(4*var(--u)) 0 0;font-family:var(--display);font-weight:800;font-style:italic;font-size:calc(42*var(--u));line-height:.92;letter-spacing:.005em;text-transform:uppercase;text-wrap:balance;overflow-wrap:anywhere}
+.lnk{display:inline-flex;align-items:center;gap:calc(5*var(--u));margin:calc(-6*var(--u)) 0 calc(-6*var(--u)) calc(12*var(--u));padding:calc(6*var(--u)) 0;border:0;background:none;cursor:pointer;vertical-align:bottom;
+  font:inherit;font-size:calc(13*var(--u));letter-spacing:inherit;text-transform:inherit;white-space:nowrap;color:var(--faint);transition:color .15s}
+.lnk:hover{color:var(--text)}
+.lnk svg{width:calc(13*var(--u));height:calc(13*var(--u));flex:none}
 .meta{margin:calc(7*var(--u)) 0 0;color:var(--muted);font-size:calc(13.5*var(--u))}
 .who{margin:calc(9*var(--u)) 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px calc(12*var(--u))}
 .who dt{color:var(--faint);font-weight:500;font-size:calc(13*var(--u))}
@@ -196,6 +202,7 @@ h2{margin:calc(4*var(--u)) 0 0;font-family:var(--display);font-weight:800;font-s
   .stage{position:relative;inset:auto;height:min(62vh,120vw);min-height:calc(340*var(--u))}
   .status{position:static;margin:calc(10*var(--u)) var(--gut-r) 0 var(--gut-l)}
   .hint,.zoom{display:none}
+  #toast{top:auto;left:var(--gut-l);bottom:calc(16*var(--u) + env(safe-area-inset-bottom,0px));text-align:center}
   #unit{position:static;display:block;margin:calc(12*var(--u)) var(--gut-r) 0 var(--gut-l)}
   .stats{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:calc(16*var(--u))}
   .u-side{margin-top:calc(16*var(--u));flex-direction:column}
@@ -213,6 +220,7 @@ h2{margin:calc(4*var(--u)) 0 0;font-family:var(--display);font-weight:800;font-s
     <canvas id="die" tabindex="0" aria-label="Interactive map of 267 circuits laid out as one chip. Use the search field to find a circuit; its details appear in the champion panel."></canvas>
     <div id="tip" hidden></div>
   </main>
+  <div id="toast" role="status" hidden></div>
 
   <header class="top" id="top">
     <div class="logo">
@@ -232,7 +240,7 @@ h2{margin:calc(4*var(--u)) 0 0;font-family:var(--display);font-weight:800;font-s
         <button type="button" id="m-own" aria-pressed="false">Owners</button>
       </div>
       <label class="search"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="M13.5 13.5 17 17"/></svg>
-        <span class="vh">Find a circuit</span><input id="q" type="search" placeholder="Find a circuit" autocomplete="off" spellcheck="false"></label>
+        <span class="vh">Find a circuit or a wallet</span><input id="q" type="search" placeholder="Circuit or wallet" autocomplete="off" spellcheck="false"></label>
       <button type="button" class="btn" id="fit">Whole map</button>
     </div>
   </header>
@@ -405,8 +413,8 @@ function resize(){
   // Resizing a canvas clears it, and observers run after this frame's draw: repaint now so no blank frame is ever shown.
   renderStatic();drawLive(performance.now());dirty=false;
 }
-function go(to,animate=true){if(!animate||reduce){view=to;anim=null;dirty=true;return;}anim={from:{...view},to,t0:performance.now(),dur:650};}
-function zoomTo(b){touched=true;const [x,y,w,h]=b.rect,k=Math.min(70,0.8*Math.min(free.w/w,free.h/h)),cx=free.x+free.w/2,cy=free.y+free.h/2;go({k,x:cx-(x+w/2)*k,y:cy-(y+h/2)*k});}
+function go(to,animate=true,dur=650){if(!animate||reduce){view=to;anim=null;dirty=true;return;}anim={from:{...view},to,t0:performance.now(),dur};}
+function zoomTo(b,dur){touched=true;const [x,y,w,h]=b.rect,k=Math.min(70,0.8*Math.min(free.w/w,free.h/h)),cx=free.x+free.w/2,cy=free.y+free.h/2;go({k,x:cx-(x+w/2)*k,y:cy-(y+h/2)*k},true,dur);}
 function zoomAt(px,py,f){touched=true;const k=Math.min(90,Math.max(fitK*0.6,view.k*f)),wx=(px-view.x)/view.k,wy=(py-view.y)/view.k;view={k,x:px-wx*k,y:py-wy*k};anim=null;dirty=true;}
 
 // Screen-space frame of a block's circuit area.
@@ -567,8 +575,8 @@ const FLOOR={proved:['Proven optimal','No cheaper circuit exists at any depth: f
   gates:['Searched to the floor','Every circuit shape was searched: no circuit with fewer gates exists at this depth or shallower. Run of Oct 2026.'],
   model:['Searched to the floor','An exhaustive solver run found no cheaper circuit for this task within its search model. Run of Oct–Nov 2026.']};
 function select(b,zoom){
-  sel=b;dirty=true;if(!b)return;circuitOf(b);const t=b.t,B=D.boards[board],st=S[board],r=st.by.get(b),fam=D.fam[t.fam];
-  const head=`<p class="eyebrow">Block ${String(t.id).padStart(3,'0')} · ${esc(fam)}</p><h2>${esc(t.en)}</h2><p class="meta">${t.kind==='seq'?'Sequential, clocked':'Combinational'} · ${t.nIn} input${t.nIn===1?'':'s'}, ${t.nOut} output${t.nOut===1?'':'s'}</p>`;
+  sel=b;dirty=true;if(!b)return;sync();circuitOf(b);const t=b.t,B=D.boards[board],st=S[board],r=st.by.get(b),fam=D.fam[t.fam];
+  const head=`<p class="eyebrow">Block ${String(t.id).padStart(3,'0')} · ${esc(fam)}<button type="button" class="lnk" id="cp" title="Copy a link that opens the map exactly like this"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6.8 9.2a3 3 0 0 0 4.2 0l2.2-2.2a3 3 0 0 0-4.2-4.2l-.9.9"/><path d="M9.2 6.8a3 3 0 0 0-4.2 0L2.8 9a3 3 0 0 0 4.2 4.2l.9-.9"/></svg>Copy link</button></p><h2>${esc(t.en)}</h2><p class="meta">${t.kind==='seq'?'Sequential, clocked':'Combinational'} · ${t.nIn} input${t.nIn===1?'':'s'}, ${t.nOut} output${t.nOut===1?'':'s'}</p>`;
   const stat=(k,v,p,hi)=>`<li${hi?' class="hi"':''}><span class="k">${k}</span><b class="v">${v}</b><i class="bar" style="--p:${p.toFixed(3)}"></i></li>`;
   if(!r){ // vacant: say why if known, and what the block would pay with the circuit that holds the same task on the other processor
     const V=(B.vacant||{})[t.id]||{},ok=Object.keys(D.boards).find(k=>k!==board),O=D.boards[ok],os=O.slots[t.id];
@@ -614,16 +622,66 @@ function panels(){
 }
 function filter(){
   const q=$('q').value.trim().toLowerCase();let hits=null;
-  if(q)hits=blocks.filter(b=>String(b.t.id)===q||b.t.en.toLowerCase().includes(q)||b.t.zh.includes(q)||D.fam[b.t.fam].toLowerCase().includes(q));
-  else if(spot==='vacant')hits=blocks.filter(b=>!slotOf(b));
-  else if(spot==='floor')hits=blocks.filter(b=>(slotOf(b)||{}).floor);
-  else if(spot)hits=blocks.filter(b=>{const s=slotOf(b);return s&&s.own===spot;});
+  if(q){const id=/^\d+$/.test(q)?+q:-1,w=/^0x[0-9a-f]{2,}$/.test(q);   // a number is a block id, 0x… the start of a champion's address
+    hits=blocks.filter(b=>b.t.id===id||b.t.en.toLowerCase().includes(q)||b.t.zh.includes(q)||D.fam[b.t.fam].toLowerCase().includes(q)||(w&&(slotOf(b)||{own:''}).own.startsWith(q)));}
+  else if(spot)hits=blocks.filter(b=>inSet(b,spot));
   matches=hits?new Set(hits):null;dirty=true;return hits||[];
 }
-function setMode(m){mode=m;$('m-circ').setAttribute('aria-pressed',m==='circ');$('m-own').setAttribute('aria-pressed',m==='own');dirty=true;}
+function setMode(m){mode=m;$('m-circ').setAttribute('aria-pressed',m==='circ');$('m-own').setAttribute('aria-pressed',m==='own');dirty=true;sync();}
 // Light up one set of blocks and dim the rest: a champion's wallet, the vacant blocks, or the searched ones.
-function spotlight(own){spot=spot===own?null:own;if(spot){$('q').value='';if(spot.startsWith('0x'))setMode('own');}filter();panels();if(sel)select(sel,false);}
+// The selection follows: if the selected block is not one of them, the heaviest of the set is selected instead.
+const inSet=(b,k,bd=board)=>{const s=D.boards[bd].slots[b.t.id];return k==='vacant'?!s:k==='floor'?!!(s&&s.floor):!!(s&&s.own===k);};
+const topOf=k=>k==='vacant'?blocks.find(b=>inSet(b,k)):(S[board].rows.find(r=>inSet(r.b,k))||{}).b;
+function spotlight(own){spot=spot===own?null:own;if(spot){$('q').value='';if(spot.startsWith('0x'))setMode('own');if(!sel||!inSet(sel,spot))sel=topOf(spot)||sel;}filter();panels();if(sel)select(sel,false);}
 function setBoard(k){board=k;$('b-tapeout').setAttribute('aria-pressed',k==='tapeout');$('b-behemoth').setAttribute('aria-pressed',k==='behemoth');filter();panels();if(sel)select(sel,false);dirty=true;}
+
+// Links. The address bar mirrors what is on screen, so any view can be shared by copying it:
+//   #061 a block · #behemoth/061 the same block on the other processor · #0x… every block a wallet holds ·
+//   #vacant · #searched · #owners. Parts combine with slashes in any order, e.g. #behemoth/0x…/145.
+// A link to a block alone flies the camera to it; a link to a set shows the whole map with the set lit.
+let live=false,toastT=0;
+const SETS={vacant:'vacant',searched:'floor'},isW=k=>!!k&&k.startsWith('0x');
+function toast(msg){const el=$('toast');el.textContent=msg;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true;},2800);}
+function sync(){
+  if(!live||!sel)return;const p=[],n=String(sel.t.id).padStart(3,'0'),B=D.boards[board];
+  if(board!=='tapeout')p.push(board);
+  if(spot)p.push(spot==='floor'?'searched':spot);
+  if(mode==='own'&&!isW(spot))p.push('owners');
+  p.push(n);
+  try{history.replaceState(null,'','#'+p.join('/'));}catch(e){}
+  const h=isW(spot)&&S[board].hby.get(spot);
+  document.title=(h?`${short(spot)} · ${h.n} block${h.n===1?'':'s'} on ${B.label}`:`${sel.t.en} · Block ${n}${board!=='tapeout'?' on '+B.label:''}`)+' — TapeOut Atlas';
+}
+function readHash(){
+  let h='';try{h=decodeURIComponent(location.hash.slice(1)).toLowerCase();}catch(e){}
+  const o={};let any=false;
+  for(const p of h.split('/')){
+    if(D.boards[p])o.board=p;else if(/^\d{1,3}$/.test(p))o.id=+p;else if(/^0x[0-9a-f]{40}$/.test(p))o.spot=p;else if(SETS[p])o.spot=SETS[p];else if(p==='owners')o.own=true;else continue;
+    any=true;}
+  return any?o:null;
+}
+// Put the page into the state a link describes. Returns the block the camera should fly to, if the link is about one block.
+function applyState(o){
+  if(!o)return null;live=false;
+  let bd=o.board||'tapeout',sp=o.spot||null,note='';
+  if(sp){ // a set that is empty on this processor: show it on the one where it is not, or say so
+    const has=k=>isW(sp)?S[k].hby.has(sp):blocks.some(b=>inSet(b,sp,k)),k=has(bd)?bd:Object.keys(S).find(has);
+    if(k)bd=k;else{note=isW(sp)?`${short(sp)} holds no blocks right now`:sp==='vacant'?'No vacant blocks right now':'No searched blocks right now';sp=null;}}
+  let b=o.id!=null?blocks.find(x=>x.t.id===o.id):null;const fly=b&&!sp?b:null;
+  spot=null;$('q').value='';if(bd!==board)setBoard(bd);
+  setMode(o.own||isW(sp)?'own':'circ');spot=sp;b=b||(sp&&topOf(sp))||sel;
+  filter();panels();select(b,false);
+  live=true;sync();if(note)toast(note);
+  return fly;
+}
+function copyLink(){
+  live=true;sync();const url=location.href,done=()=>toast('Link copied'),old=()=>{
+    const ta=document.createElement('textarea');ta.value=url;ta.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(ta);ta.select();
+    let ok=false;try{ok=document.execCommand('copy');}catch(e){}ta.remove();ok?done():toast('Copy the link from the address bar');};
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(url).then(done,old);else old();
+}
+unit.addEventListener('click',e=>{if(e.target.closest('#cp'))copyLink();});
+addEventListener('hashchange',()=>{if(!D)return;const o=readHash(),to=applyState(o);if(to)zoomTo(to);else if(o&&o.spot)$('fit').click();kick();});
 
 // pointer: drag to pan, pinch to zoom, click to select
 const ptr=new Map();let moved=0,pinch=0;
@@ -653,9 +711,11 @@ $('fit').onclick=()=>{touched=false;if(D){free=freeRect();layoutDie();fitK=Math.
 $('b-tapeout').onclick=()=>{setBoard('tapeout');kick();};$('b-behemoth').onclick=()=>{setBoard('behemoth');kick();};
 $('m-circ').onclick=()=>{if(spot&&spot.startsWith('0x'))spot=null;setMode('circ');filter();panels();if(sel)select(sel,false);kick();};$('m-own').onclick=()=>{setMode('own');kick();};
 $('c-fw').onclick=()=>{spotlight('floor');kick();};
-$('c-vw').onclick=()=>{spotlight('vacant');const v=blocks.find(b=>!slotOf(b));if(spot&&v)select(v,false);kick();};
+$('c-vw').onclick=()=>{spotlight('vacant');kick();};
 $('t-holders').onclick=()=>{lbTab='holders';panels();};$('t-blocks').onclick=()=>{lbTab='blocks';panels();};
-$('q').addEventListener('input',()=>{if(spot){spot=null;panels();}filter();kick();});
+$('q').addEventListener('input',()=>{const v=$('q').value.trim().toLowerCase();
+  if(/^0x[0-9a-f]{40}$/.test(v)){applyState({spot:v,board});$('fit').click();return;}   // a whole address: light up that wallet
+  if(spot){spot=null;panels();sync();}filter();kick();});
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const h=filter();if(h.length){select(h[0],true);kick();}}});
 const pick=e=>{const el=e.target.closest('button');if(!el||!D)return;
   if(el.dataset.own){spotlight(el.dataset.own);kick();}
@@ -679,7 +739,10 @@ load().then(d=>{
   D=d;free=freeRect();layoutDie();stats();panels();
   $('legend').innerHTML=D.fam.map((n,f)=>`<li><i style="background:${m1(f)}"></i>${esc(n)}</li>`).join('');
   $('src').textContent=`Snapshot of BNB Chain block ${D.meta.block}, ${D.meta.time.replace('T',' ').slice(0,16)} UTC, ${ago(D.meta.built)}. Champions, circuits, owners and the BEM price are read straight from the chain. Earnings assume ${fmt(D.meta.totalVerifWeight)} total verified weight${D.meta.bemUsd?' and $'+D.meta.bemUsd.toFixed(2)+' per BEM':''}.`;
-  select(blocks.find(b=>b.t.id===61)||blocks[0],false);resize();kick();
+  select(blocks.find(b=>b.t.id===61)||blocks[0],false);
+  // Opened from a link: restore it. A block link shows the whole chip first, then flies in.
+  const to=applyState(readHash());live=true;resize();kick();
+  if(to)setTimeout(()=>{if(!touched){zoomTo(to,1300);kick();}},600);
 }).catch(()=>{unit.innerHTML='<div class="u-head"><p class="eyebrow">Reading the board</p><h2>The circuit data did not load</h2><p class="meta">Reload the page to try again.</p></div>';});
 })();
 </script>

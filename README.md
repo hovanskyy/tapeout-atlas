@@ -18,6 +18,22 @@ seconds and the signal ripples through the NAND gates from left to right.
   A gold flag means proven optimal at any depth. What exactly was searched for each task is in `proofs.json`.
 - **Vacant blocks**, hatched: tasks nobody holds on that processor, with what they would pay.
 
+## Links
+
+The address bar always describes what is on screen, so any view can be shared by copying it,
+or with the Copy link button next to the block's name.
+
+| Link | Opens |
+|---|---|
+| `/#061` | block 61; the camera flies to it |
+| `/#behemoth/061` | the same block on the Behemoth processor |
+| `/#0x…` (a full address) | every block that wallet holds, lit on the whole map |
+| `/#vacant`, `/#searched` | the vacant blocks, or the ones with a search mark |
+| `/#owners` | the map coloured by wallet |
+
+Parts combine with slashes in any order, for example `/#behemoth/0x…/145`.
+Pasting a full address into the search field does the same as a wallet link.
+
 ## Run it
 
 Needs Python 3, nothing else.
