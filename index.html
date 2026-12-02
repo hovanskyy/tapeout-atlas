@@ -951,10 +951,12 @@ const shDlg=$('share'),card=$('sh-cv'),cg=card.getContext('2d'),vid=$('sh-vid'),
 const REC=['video/mp4;codecs=avc1.640028','video/mp4;codecs=avc1.42E01F','video/mp4','video/webm;codecs=vp9','video/webm'];
 const recType=()=>typeof MediaRecorder!=='undefined'&&card.captureStream?REC.find(t=>MediaRecorder.isTypeSupported(t)):null;
 function shotSize(K){shot.K=K;cw=SW;ch=SH;dpr=K;for(const c of [cv,sc,card]){c.width=SW*K;c.height=SH*K;}dirty=true;}
-function shotFrame(){ // put the subject in the part of the card left clear by the top bar and the caption
+function shotFrame(){ // put the subject in the part of the card left clear by the top bar and the caption.
+  // The whole board is tiled afresh for the card's wide shape so it fills the frame; a single block keeps the on-screen tiling.
   free={x:30,y:86,w:SW-60,h:SH-86-184};anim=null;dirty=true;
   if(shot.board){layoutDie(2.8);fitK=Math.min(free.w/WW,free.h/WH);view=fitView();filter();}
-  else{matches=null;const [x,y,w,h]=sel.rect,k=Math.min(70,0.92*Math.min(free.w/w,free.h/h));view={k,x:free.x+free.w/2-(x+w/2)*k,y:free.y+free.h/2-(y+h/2)*k};}
+  else{const sv=shot.saved;blocks.forEach((b,i)=>{b.rect=sv.rects[i];});groups=sv.groups;WW=sv.WW;WH=sv.WH;   // one block: the tiling the viewer has on screen, so its neighbours are the same
+    matches=null;const [x,y,w,h]=sel.rect,k=Math.min(70,0.92*Math.min(free.w/w,free.h/h));view={k,x:free.x+free.w/2-(x+w/2)*k,y:free.y+free.h/2-(y+h/2)*k};}
   $('sh-blk').setAttribute('aria-pressed',!shot.board);$('sh-brd').setAttribute('aria-pressed',!!shot.board);
 }
 function openShare(){
