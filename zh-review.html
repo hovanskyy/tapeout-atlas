@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>中文界面校对 · TapeOut Atlas</title>
+<style>
+/* A working page, not part of the site: every Chinese string of the interface next to its English source, with a box for a correction.
+   It reads the strings straight from index.html, so it never goes out of date. Nothing is sent anywhere: the reviewer copies the corrections as text. */
+@font-face{font-family:'Barlow Condensed';font-style:italic;font-weight:800;font-display:swap;src:url(fonts/barlow-condensed-800i.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-700.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:400;font-display:swap;src:url(fonts/barlow-400.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:600;font-display:swap;src:url(fonts/barlow-600.woff2) format('woff2')}
+:root{--bg:#08090f;--panel:#12162a;--stroke:#272d45;--stroke-2:#3d4566;--text:#f5f2ec;--muted:#aab1c8;--faint:#7b83a0;--accent:#f43f55;--hot:#ffb04a;
+  --cjk:'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans SC','Noto Sans CJK SC','Source Han Sans SC';color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.55 'Barlow',var(--cjk),system-ui,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:28px 20px 120px}
+h1{margin:0 0 6px;font:italic 800 34px/1.1 'Barlow Condensed',var(--cjk),sans-serif;text-transform:uppercase}
+h1 em{color:var(--accent);font-style:inherit}
+p{margin:10px 0;color:var(--muted)}p b{color:var(--text);font-weight:600}
+a{color:var(--text)}
+.terms{padding:12px 16px;border-left:4px solid var(--accent);background:var(--panel);border-radius:0 6px 6px 0}
+.bar{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px -20px 0;padding:12px 20px;background:rgba(8,9,15,.96);border-bottom:1px solid var(--stroke)}
+.bar span{color:var(--muted);margin-right:auto}
+button{height:42px;padding:0 18px;border:1px solid var(--stroke-2);border-radius:5px;background:#181c2e;color:var(--text);cursor:pointer;font:700 16px 'Barlow Condensed',var(--cjk),sans-serif;letter-spacing:.06em;text-transform:uppercase}
+button.primary{border:0;background:var(--accent)}
+button:hover{filter:brightness(1.12)}
+#q{height:42px;width:220px;max-width:100%;padding:0 12px;border:1px solid var(--stroke);border-radius:5px;background:#0a0c16;color:var(--text);font:inherit}
+table{width:100%;border-collapse:collapse;margin-top:8px}
+th{padding:10px 10px 8px;text-align:left;color:var(--faint);font:700 14px 'Barlow Condensed',var(--cjk),sans-serif;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid var(--stroke-2)}
+td{padding:10px;vertical-align:top;border-bottom:1px solid var(--stroke)}
+td.n{width:44px;color:var(--faint);font-variant-numeric:tabular-nums}
+td.en{width:33%;color:var(--muted)}
+td.zh{width:30%;font-size:17px}
+td.en small{display:block;color:var(--faint);font-size:13px}
+textarea{display:block;width:100%;min-height:42px;padding:8px 10px;border:1px solid var(--stroke);border-radius:5px;background:#0a0c16;color:var(--text);font:inherit;font-size:17px;resize:vertical}
+textarea:focus{border-color:var(--hot);outline:none}
+tr.changed td.zh{color:var(--faint);text-decoration:line-through}
+tr.changed textarea{border-color:var(--hot)}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);padding:10px 18px;background:#151929;border-left:4px solid var(--accent);border-radius:0 5px 5px 0;font-weight:600}
+[hidden]{display:none!important}
+@media (max-width:760px){thead{display:none}tr{display:block;padding:10px 0;border-bottom:1px solid var(--stroke)}td{display:block;width:auto!important;padding:3px 0;border:0}td.n{color:var(--accent)}}
+</style>
+</head>
+<body>
+<main>
+  <h1>TapeOut <em>Atlas</em> · 中文界面校对</h1>
+  <p><b>感谢帮忙！</b>下面是 TapeOut Atlas 中文界面的全部文字。左边是英文原文，中间是现在的中文。如果某一条有错或读起来不自然，请在右边写下更好的说法；没问题的不用动。完成后点“复制修改”，把内容发给 <a href="https://x.com/Alex_TGH" target="_blank" rel="noopener">@Alex_TGH</a>。</p>
+  <p lang="en"><b>Thanks for helping!</b> Below is every Chinese string of the TapeOut Atlas interface. Left: the English original. Middle: the current Chinese. If a line is wrong or reads unnaturally, type a better version on the right; leave the rest untouched. When you are done, press “Copy corrections” and send the text to <a href="https://x.com/Alex_TGH" target="_blank" rel="noopener">@Alex_TGH</a>.</p>
+  <p class="terms">固定用语（取自 tapeout.net，一般不需要改）：榜首、榜主、题目、算力、设计成本、反例、空缺、持有人、参考实现、矿机、铸造。“模块”指芯片图上一道题目所占的方块。题目名称直接取自 tapeout.net，不在此列。<br>
+    <span lang="en">Fixed terms, taken from tapeout.net. “模块” is our word for the tile one task occupies on the chip map. Task names come straight from tapeout.net and are not listed.</span><br>
+    <a href="./#zh">打开中文界面 · Open the site in Chinese</a></p>
+  <div class="bar"><span id="count"></span><input id="q" type="search" placeholder="筛选 · Filter" autocomplete="off"><button type="button" id="fine">都没问题 · All fine</button><button type="button" class="primary" id="copy">复制修改 · Copy corrections</button></div>
+  <table><thead><tr><th>#</th><th>English</th><th>现在的中文 · Current</th><th>更好的说法 · Better</th></tr></thead><tbody id="rows"></tbody></table>
+</main>
+<div id="toast" hidden></div>
+<script>
+(async()=>{
+  const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  // the strings live in the page itself: take the table out of index.html and read it as the object literal it is
+  const src=await (await fetch('index.html',{cache:'no-store'})).text(),i=src.indexOf('const ZH={'),j=src.indexOf('};',i);
+  const ZH=new Function('return '+src.slice(i+9,j+1))(),rows=Object.entries(ZH).map(([en,zh],k)=>({n:k+1,en,zh}));
+  let rev=0;for(const ch of JSON.stringify(ZH))rev=(rev*31+ch.charCodeAt(0))>>>0;rev=rev.toString(16).padStart(8,'0');      // which revision of the strings was reviewed
+  const KEY='atlas-zh-review-'+rev;let fix={};try{fix=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){}
+  const plain=s=>s.replace(/<[^>]+>/g,''),where=en=>en[0]==='@'?'note with markup: only the text is to be checked':/^[A-Z0-9 ,:·{}\-.']+$/.test(en)&&/[A-Z]{2}/.test(en)?'caption on a share picture, after a number':/^[a-z ]+$/.test(en)&&en.length<14?'label after a number':'';
+  $('rows').innerHTML=rows.map(r=>`<tr data-n="${r.n}"><td class="n">${r.n}</td><td class="en" lang="en">${esc(plain(r.en[0]==='@'?r.en:r.en))}${where(r.en)?`<small>${where(r.en)}</small>`:''}</td><td class="zh">${esc(plain(r.zh))}</td><td><textarea rows="1" aria-label="Better wording for line ${r.n}">${esc(fix[r.n]||'')}</textarea></td></tr>`).join('');
+  const count=()=>{const n=Object.keys(fix).length;$('count').textContent=`${rows.length} 条 · ${n} 条已修改 · ${rows.length} lines, ${n} changed · rev ${rev}`;};
+  for(const tr of $('rows').children)tr.classList.toggle('changed',!!fix[tr.dataset.n]);count();
+  $('rows').addEventListener('input',e=>{const tr=e.target.closest('tr'),v=e.target.value.trim();if(v)fix[tr.dataset.n]=v;else delete fix[tr.dataset.n];tr.classList.toggle('changed',!!v);
+    try{localStorage.setItem(KEY,JSON.stringify(fix));}catch(err){}count();});
+  $('q').addEventListener('input',()=>{const q=$('q').value.trim().toLowerCase();for(const tr of $('rows').children)tr.hidden=!!q&&!tr.textContent.toLowerCase().includes(q);});
+  let tt=0;const toast=m=>{$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>{$('toast').hidden=true;},3200);};
+  const put=text=>{const done=()=>toast('已复制，请发给 @Alex_TGH · Copied'),old=()=>{const ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(ta);ta.select();
+      let ok=false;try{ok=document.execCommand('copy');}catch(e){}ta.remove();ok?done():prompt('Copy this text:',text);};
+    if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(text).then(done,old);else old();};
+  $('copy').onclick=()=>{const ks=Object.keys(fix).map(Number).sort((a,b)=>a-b);if(!ks.length)return toast('还没有修改 · Nothing changed yet');
+    put(`TapeOut Atlas zh review · rev ${rev} · ${ks.length} corrections\n`+ks.map(n=>{const r=rows[n-1];return `#${n} [${plain(r.en)}]\n  ${plain(r.zh)}\n  => ${fix[n]}`;}).join('\n'));};
+  $('fine').onclick=()=>put(`TapeOut Atlas zh review · rev ${rev} · no corrections: all ${rows.length} lines read fine.`);
+})();
+</script>
+</body>
+</html>
