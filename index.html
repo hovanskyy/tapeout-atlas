@@ -117,7 +117,8 @@ a{color:inherit}
 .wstat .wl{font-family:var(--display);font-weight:700;font-size:calc(15*var(--u));letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
 .wstat .wn b{font-family:var(--mono);font-style:normal;font-weight:700;font-size:calc(17*var(--u))}
 .wstat .wb{font-family:var(--display);font-weight:600;font-size:calc(12.5*var(--u));letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
-#w-x{width:calc(32*var(--u));height:calc(30*var(--u));padding:0;font-size:calc(18*var(--u))}
+#w-x{height:calc(30*var(--u));padding:0 calc(11*var(--u));font-size:calc(14*var(--u))}
+#w-x2{width:100%;margin-top:calc(12*var(--u))}
 .rank .tp{color:var(--gold);margin-left:calc(6*var(--u));font-family:var(--display);font-weight:700;font-size:calc(11.5*var(--u));letter-spacing:.1em;text-transform:uppercase}
 /* counters that are also filters: press to light up those blocks */
 .ctb{border:0;background:none;padding:0 0 2px;cursor:pointer;border-bottom:2px solid transparent}
@@ -355,6 +356,7 @@ h2{margin:calc(4*var(--u)) 0 0;font-family:var(--display);font-weight:800;font-s
       <h3 id="w-t"></h3>
       <ol class="rank" id="w-list"></ol>
       <p class="note" id="w-note"></p>
+      <button type="button" class="btn" id="w-x2"></button>
     </section>
     <section class="card">
       <div class="card-h"><h3 data-l>Leaderboard</h3>
@@ -943,8 +945,8 @@ function wallet(){
     <div class="ct"><b>${tops}</b><span>${L('top spots')}</span></div><div class="ct"><b>${e?fmt(e.live):dash}</b><span>${L('circuits')}</span></div>
     <div class="ct"><b>${e?(e.day<10?e.day.toFixed(2):e.day.toFixed(1)):dash}</b><span>${L('BEM a day')}</span></div>
     <div class="ct"><b>${e&&e.rank?'#'+e.rank:dash}</b><span>${M?L('of {0} wallets',fmt(M.list.length)):''}</span></div><span class="wb">${L('both processors')}</span>
-    <button type="button" class="btn" id="w-x" aria-label="${L('Close the wallet view')}">×</button>`;
-  $('w-x').onclick=()=>{spotlight(a);kick();};
+    <button type="button" class="btn" id="w-x" title="${L('Close the wallet view')}">× ${L('Close')}</button>`;
+  $('w-x').onclick=$('w-x2').onclick=()=>{spotlight(a);kick();};$('w-x2').textContent='× '+L('Close the wallet view');
   $('w-t').textContent=L('This wallet on {0}',D.boards[board].label);
   const rows=blocks.filter(b=>inSet(b,a)).map(b=>{const s=slotOf(b),q=e&&e.on[board]&&e.on[board].get(b.t.id)||{n:0,w:0},top=!!(s&&s.own===a);
     return {b,top,n:q.n,w:q.w||(top?(S[board].by.get(b)||{w:0}).w:0)};}).sort((p,q)=>q.w-p.w);
