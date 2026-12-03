@@ -24,6 +24,15 @@ seconds and the signal ripples through the NAND gates from left to right.
 - **One map for everyone.** The chip has a single shape and tiling: a block sits in the same place on a wide monitor,
   on a phone and on the cards. The map is scaled to fit the screen, never rearranged.
 - **Latest takeovers**, most recent first.
+- **Record history of every block.** How the cost of a block came down, record by record: a step chart and a table with
+  the date, the size and who set it. A record is a circuit that computes the task and was cheaper than every circuit
+  minted before it; each candidate is checked by simulation (see below).
+- **Miners view.** A third colouring of the map: the more circuits mine on a block, the brighter it is. Any netlist can
+  be registered and mined on, only the top spot is checked, so this shows where transistors are burnt, not where the
+  good designs are. Half of all circuits sit on three small tasks.
+- **Any wallet.** Paste an address, or open a link to it: the wallet's numbers replace the board's (top spots, circuits,
+  BEM a day, rank among all wallets), its blocks light up, and a card lists where it sits. Works for all the wallets
+  that mine, not only for the champions.
 - **English and Chinese.** A switch in the top bar; a browser set to Chinese starts in Chinese. The Chinese task names
   are the protocol's own, as published by tapeout.net, and the interface terms follow tapeout.net's Chinese interface.
 - **Search marks.** A corner flag on blocks where an exhaustive solver run found no cheaper circuit.
@@ -42,6 +51,7 @@ or with the Copy link button next to the block's name.
 | `/#0x…` (a full address) | every block that wallet holds, lit on the whole map |
 | `/#vacant`, `/#searched` | the vacant blocks, or the ones with a search mark |
 | `/#owners` | the map coloured by wallet |
+| `/#miners` | the map coloured by how many circuits mine on each block |
 | `/#061/in-110d` | block 61 held on your inputs (hex; input 0 is the lowest bit): here 13 × 17 |
 | `/#zh/061`, `/#en/061` | the same in Chinese or in English, whatever the reader's browser is set to |
 
@@ -66,12 +76,20 @@ python3 build_data.py
 
 This reads the board from the chain (about two seconds) and rewrites `atlas-data.json`.
 
+```
+python3 build_miners.py
+```
+
+This reads every circuit on the boards, its owner and its netlist (about twenty seconds), works out each block's record
+history, and rewrites `miners-data.json`.
+
 ## Hosting
 
 The repository deploys on Vercel as it is: static files plus one serverless function,
 `api/atlas.py`, which builds a fresh snapshot. Its response is cached at the edge for ten
 minutes, so the page shows data that is at most ten minutes old without anyone rebuilding it.
 On any other static host the page falls back to `atlas-data.json`.
+A second function, `api/miners.py`, serves the heavier miners data; it is cached for half an hour, with `miners-data.json` as the fallback.
 
 Visits are counted with Vercel Web Analytics: no cookies, served from the site's own address, and only on the site itself.
 One page view is sent per visit, labelled by what the link opened (`/block/061`, `/wallet`, `/owners`…), never with a wallet address.
@@ -89,14 +107,30 @@ Everything is read from BNB Chain, with every call pinned to one block so a snap
 | Total mining weight | `totalVerifWeight` on the mining contract |
 | BEM price | the PancakeSwap v3 USDT/BEM pool |
 | Task list | `tasks.json`, static: the task bank is frozen on chain |
+| Every circuit: task, size, mining weight | `getMiner` for each circuit id, on the mining contract |
+| Who owns each circuit | `ownerOf` on the circuit contracts |
+| Record history | worked out here from all the netlists, see below |
 
 Earnings are an estimate: block weight divided by total verified weight, times 7,200 BEM mined a day.
+
+### How the record history is worked out
+
+The chain keeps only the current top spot of a block, not its history, and anyone may register a netlist that does not
+compute the task at all (it still mines, by the transistors burnt). So the history is rebuilt: circuits are taken in the
+order they were minted, and one counts as a record if it is cheaper than every record before it and computes the task.
+"Computes the task" is tested by simulating it against the block's champion: on every input for circuits with up to 16
+inputs, on 4,096 random inputs for wider ones, and over the task's cycle count for clocked ones (with random input
+sequences where a clocked circuit has inputs, which is a strong test but not a proof). Two checks on the result: the
+last record of every one of the 533 blocks costs exactly what its champion costs, and for 444 of them it is the champion
+itself (for the rest a later circuit of the same cost holds the top). A circuit that once held the top and was later
+knocked out by a counterexample does not appear. The date shown is when the circuit started mining.
 
 ## Files
 
 - `index.html` — the page: layout, the circuit simulator and the canvas renderer, no dependencies.
 - `atlas-data.json` — the snapshot shipped with the page.
 - `build_data.py` — builds a snapshot from the chain; standard library only.
+- `build_miners.py`, `miners-data.json` — every circuit, its owner, and the record history of each block; `api/miners.py` serves it live.
 - `api/atlas.py`, `vercel.json` — the live endpoint for Vercel.
 - `tasks.json` — the 267 tasks with English names; `tools/make_tasks.py` regenerates it.
 - `proofs.json` — results of our exhaustive searches: for which tasks nothing cheaper exists, and in what sense.
