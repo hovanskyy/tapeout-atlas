@@ -599,7 +599,7 @@ const ZH={
   'No cheaper circuit exists at any depth: fewer gates are impossible at this depth or shallower, no shallower circuit computes this function, and a deeper one cannot cost less.':'任意深度下都不存在更便宜的电路：在当前或更浅的深度下门数无法更少，更浅的电路算不出这个函数，更深的电路成本也不会更低。',
   'Every circuit shape was searched: no circuit with fewer gates exists at this depth or shallower. Run of Oct 2026.':'已穷举所有电路结构：在当前或更浅的深度下不存在门数更少的电路。运行时间：2026 年 10 月。',
   'An exhaustive solver run found no cheaper circuit for this task within its search model. Run of Oct–Nov 2026.':'求解器在其搜索模型内穷举，未找到该题目更便宜的电路。运行时间：2026 年 10 月至 11 月。',
-  '{0} wallets hold the {1} blocks. Numbers are BEM earned a day. Pick one to light up its blocks.':'{0} 个钱包占据着 {1} 个模块的榜首。数字为预计日产 BEM。点击任一钱包即可点亮其全部模块。','Numbers are BEM earned a day.':'数字为预计日产 BEM。','{0}d':'{0}天','now':'今天',
+  '{0} wallets hold the {1} blocks. Numbers are BEM earned a day. Pick one to light up its blocks.':'{0} 个钱包占据着 {1} 个模块的榜首。数字为预计日产 BEM。点击任一钱包即可点亮其全部模块。','Numbers are BEM earned a day.':'数字为预计日产 BEM。','{0}d':'{0}天','now':'刚刚',
   '{0} holds no blocks right now':'{0} 目前不是任何模块的榜主','No vacant blocks right now':'目前没有空缺模块','No searched blocks right now':'目前没有已穷举的模块',
   'Link copied':'链接已复制','Copy the link from the address bar':'请从地址栏复制链接','Picture saved':'图片已保存','Clip saved':'视频已保存',
   'This block':'当前模块','Whole board':'全图','Save picture':'保存图片','Record clip':'录制视频','Recording…':'录制中…','Save clip':'保存视频','Back':'返回','Share clip…':'分享视频…','Share picture…':'分享图片…',
@@ -611,7 +611,9 @@ const ZH={
   'PROOF-OF-DESIGN BOARD · BNB CHAIN':'PROOF OF DESIGN 榜单 · BNB CHAIN','CHAMPION · {0} PROCESSOR':'榜主 · {0} 处理器','BLOCK':'个模块','BLOCKS':'个模块','OF {0} CHAMPIONS':'/ {0} 位榜主',
   'BLOCKS NOBODY HOLDS':'空缺的模块','BLOCKS WHERE A SEARCH FOUND NOTHING CHEAPER':'穷举后未找到更便宜电路的模块','WHO HOLDS WHAT':'谁是各模块的榜主','EVERY CHAMPION CIRCUIT, COMPUTING LIVE':'全部榜首电路，实时运算',
   '{0} BOARD':'{0} 榜单','CHAMPIONS':'位榜主','GATES':'门','NAND':'个与非门','LEVEL DEEP':'级深','LEVELS DEEP':'级深','BEM A DAY':'BEM/天','DAY HELD':'天榜首','DAYS HELD':'天榜首','CHAMPION':'榜主','ON {0}':'在 {0} 上',
-  'YOUR INPUTS, COMPUTED BY THE CHAMPION CIRCUIT':'你的输入，由榜首电路运算','LIVE: RANDOM INPUTS':'实时：随机输入','IN':'输入','OUT':'输出','CLOCK TICK {0}':'时钟第 {0} 拍'};
+  'YOUR INPUTS, COMPUTED BY THE CHAMPION CIRCUIT':'你的输入，由榜首电路运算','LIVE: RANDOM INPUTS':'实时：随机输入','IN':'输入','OUT':'输出','CLOCK TICK {0}':'时钟第 {0} 拍',
+  '{0}m':'{0}分钟','{0}h':'{0}小时','minute':'分钟','minutes':'分钟','hour':'小时','hours':'小时','MINUTE HELD':'分钟榜首','MINUTES HELD':'分钟榜首','HOUR HELD':'小时榜首','HOURS HELD':'小时榜首',
+  'day since the latest record':'天未被刷新','minute since the latest record':'分钟未被刷新','minutes since the latest record':'分钟未被刷新','hour since the latest record':'小时未被刷新','hours since the latest record':'小时未被刷新'};
 let lang='en';
 const L=(s,...a)=>{const t=lang==='zh'&&ZH[s]!==undefined?ZH[s]:s;return a.length?t.replace(/\{(\d)\}/g,(m,i)=>a[+i]):t;};
 const LN=(n,one,many)=>lang==='zh'?L('{0} '+many,n):n+' '+(n===1?one:many);   // a count with its noun
@@ -859,6 +861,10 @@ function feed(){
 }
 const hexOf=bits=>{let h='';for(let i=0;i<bits.length;i+=4){let v=0;for(let j=0;j<4&&i+j<bits.length;j++)v|=bits[i+j]<<j;h=v.toString(16)+h;}return h.replace(/^0+(?=.)/,'');};
 const bitsOf=(hex,n)=>{const out=new Uint8Array(n);for(let i=0;i<n;i++)out[i]=(parseInt(hex[hex.length-1-(i>>2)]||'0',16)>>(i&3))&1;return out;};
+// How long ago, in the largest unit that is not zero: minutes, then hours, then days. Whole days are counted to the snapshot, like the ranking;
+// under a day the reader's own clock is used, so a fresh takeover does not sit at one value until the next snapshot.
+function spanOf(t,days){if(days)return{v:days,u:'d'};const m=Math.max(0,Math.floor((Math.max(Date.now()/1000,D.meta.built)-t)/60));return m<60?{v:m,u:'m'}:{v:Math.min(23,Math.floor(m/60)),u:'h'};}
+const UNIT={m:['minute','minutes'],h:['hour','hours'],d:['day','days']},unitOf=a=>UNIT[a.u][a.v===1?0:1];
 // Per board: block ranking, the champions (current holders of the circuit NFTs), the latest takeovers, and maxima for the stat bars.
 function stats(){
   for(const key in D.boards){const B=D.boards[key],rows=[];let g=0;
@@ -900,7 +906,7 @@ function select(b,zoom){
     <ul class="stats">
       ${stat(L('Earns a day'),`${r.day<10?r.day.toFixed(2):r.day.toFixed(1)}<small>BEM${usd!==null?' · $'+(usd<10?usd.toFixed(2):fmt(usd)):''}</small>`,lg(r.w,st.maxW),true)}
       ${stat(L('Mining weight'),fmt(r.w),lg(r.w,st.maxW))}
-      ${stat(L('Reign'),`${r.days}<small>${L(r.days===1?'day':'days')}</small>`,st.maxDays?Math.max(0.03,r.days/st.maxDays):0)}
+      ${stat(L('Reign'),(a=>`${a.v}<small>${L(unitOf(a))}</small>`)(spanOf(r.s.since,r.days)),st.maxDays?Math.max(0.03,r.days/st.maxDays):0)}
       ${stat(L('Gates'),`${fmt(s.g)}<small>${s.s?(s.g-s.s)+' NAND + '+s.s+' '+L('latch'):'NAND'}</small>`,lg(s.g,st.maxG))}
       ${stat(L('Logic depth'),`${s.d}<small>${L(s.d===1?'level':'levels')}</small>`,s.d/st.maxD)}
       ${stat(L('Vs reference'),r.ratio>=1.05?r.ratio.toFixed(r.ratio<10?1:0)+'×<small>'+L('cheaper')+'</small>':L('On par'),lg(r.ratio,st.maxR))}
@@ -933,7 +939,7 @@ function panels(){
     ?st.holders.slice(0,8).map(h=>`<li><button type="button" data-own="${h.own}" aria-pressed="${spot===h.own}"><span class="n">${String(h.rank).padStart(2,'0')}</span><span class="nm"><i class="sw" style="background:${h.col}"></i>${short(h.own)}<small>${LN(h.n,'block','blocks')}</small></span><span class="val">${h.day.toFixed(1)}</span></button></li>`).join('')
     :st.rows.slice(0,8).map(r=>`<li><button type="button" data-id="${r.b.t.id}"><span class="n">${String(r.rank).padStart(2,'0')}</span><span class="nm">${esc(nameOf(r.b.t))}</span><span class="val">${r.day.toFixed(1)}</span></button></li>`).join('');
   $('lbnote').textContent=lbTab==='holders'?L('{0} wallets hold the {1} blocks. Numbers are BEM earned a day. Pick one to light up its blocks.',st.holders.length,st.n):L('Numbers are BEM earned a day.');}
-  $('takes').innerHTML=st.takes.map(r=>`<li><button type="button" data-id="${r.b.t.id}"><span class="n">${r.days?L('{0}d',r.days):L('now')}</span><span class="nm">${esc(nameOf(r.b.t))}<small>${short(r.s.own)}</small></span><span class="val">#${String(r.b.t.id).padStart(3,'0')}</span></button></li>`).join('');
+  $('takes').innerHTML=st.takes.map(r=>`<li><button type="button" data-id="${r.b.t.id}"><span class="n">${(a=>a.u==='m'&&!a.v?L('now'):L('{0}'+a.u,a.v))(spanOf(r.s.since,r.days))}</span><span class="nm">${esc(nameOf(r.b.t))}<small>${short(r.s.own)}</small></span><span class="val">#${String(r.b.t.id).padStart(3,'0')}</span></button></li>`).join('');
 }
 // A wallet is lit: its numbers replace the board's counters, and a card lists where it sits on this processor.
 // The numbers are for the wallet as a whole, both processors together; the map and the list show the current one.
@@ -1140,7 +1146,7 @@ function paintCard(now){
     else{eyebrow=L(spot==='vacant'?'BLOCKS NOBODY HOLDS':spot==='floor'?'BLOCKS WHERE A SEARCH FOUND NOTHING CHEAPER':mode==='own'?'WHO HOLDS WHAT':'EVERY CHAMPION CIRCUIT, COMPUTING LIVE');title=L('{0} BOARD',B.label);
       stats=[[st.n,L('BLOCKS')],[st.holders.length,L('CHAMPIONS')],[fmt(st.g),L('GATES')],['7,200',L('BEM A DAY')]];}}
   else{eyebrow=`${L('Block {0}',id3).toUpperCase()} · ${L(D.fam[t.fam]).toUpperCase()}${board!=='tapeout'?' · '+B.label.toUpperCase():''}`;title=nameOf(t);
-    if(r){const s=r.s;stats=[[fmt(s.g),L(s.s?'GATES':'NAND')],[s.d,L(s.d===1?'LEVEL DEEP':'LEVELS DEEP')],[r.day<10?r.day.toFixed(2):r.day.toFixed(1),L('BEM A DAY')],[r.days,L(r.days===1?'DAY HELD':'DAYS HELD')],[short(s.own),L('CHAMPION')]];}
+    if(r){const s=r.s;stats=[[fmt(s.g),L(s.s?'GATES':'NAND')],[s.d,L(s.d===1?'LEVEL DEEP':'LEVELS DEEP')],[r.day<10?r.day.toFixed(2):r.day.toFixed(1),L('BEM A DAY')],(a=>[a.v,L(unitOf(a).toUpperCase()+' HELD')])(spanOf(s.since,r.days)),[short(s.own),L('CHAMPION')]];}
     else stats=[[L('VACANT'),L('ON {0}',B.label.toUpperCase())]];}
   // right side of the caption: the equation where the block has a reading, otherwise its input and output lamps
   if(c&&sim){
@@ -1258,8 +1264,8 @@ function openHist(){
   const b=sel,t=b&&b.t,rec=M&&t&&M.boards[board].hist[t.id];if(!rec)return;
   const B=D.boards[board],s=slotOf(b),now=M.meta.built,last=rec[rec.length-1],first=rec[0];
   $('hi-t').textContent=`${L('Record history')} · ${nameOf(t)} · ${L('Block {0}',String(t.id).padStart(3,'0'))}${board!=='tapeout'?' · '+B.label:''}`;
-  const ratio=first[4]/last[4],days=Math.max(0,Math.floor((now-last[1])/86400));
-  $('hi-tiles').innerHTML=[[rec.length,L('records')],[ratio>=10?Math.round(ratio)+'×':ratio.toFixed(1)+'×',L('cheaper than the first record')],[days,L('days since the latest record')]]
+  const ratio=first[4]/last[4],quiet=spanOf(last[1],Math.max(0,Math.floor((now-last[1])/86400)));
+  $('hi-tiles').innerHTML=[[rec.length,L('records')],[ratio>=10?Math.round(ratio)+'×':ratio.toFixed(1)+'×',L('cheaper than the first record')],[quiet.v,L(unitOf(quiet)+' since the latest record')]]
     .map(([v,k])=>`<li class="ct"><b>${v}</b><span>${esc(k)}</span></li>`).join('');
   // chart: cost on a log scale against time, as steps (a record stands until the next one)
   $('hist').hidden=false;$('app').inert=true;      // shown first: the chart is drawn at the width it really has, so its text keeps its size

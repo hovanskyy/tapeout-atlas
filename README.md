@@ -23,7 +23,7 @@ seconds and the signal ripples through the NAND gates from left to right.
   share sheet. Nothing is uploaded anywhere.
 - **One map for everyone.** The chip has a single shape and tiling: a block sits in the same place on a wide monitor,
   on a phone and on the cards. The map is scaled to fit the screen, never rearranged.
-- **Latest takeovers**, most recent first.
+- **Latest takeovers**, most recent first, with how long ago each happened: in minutes, hours or days.
 - **Record history of every block.** How the cost of a block came down, record by record: a step chart and a table with
   the date, the size and who set it. A record is a circuit that computes the task and was cheaper than every circuit
   minted before it; each candidate is checked by simulation (see below).
