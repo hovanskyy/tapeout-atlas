@@ -1,7 +1,8 @@
 {
-  "functions": { "api/atlas.py": { "maxDuration": 30 } },
+  "functions": { "api/atlas.py": { "maxDuration": 30 }, "api/miners.py": { "maxDuration": 60 } },
   "headers": [
     { "source": "/atlas-data.json", "headers": [{ "key": "Cache-Control", "value": "public, max-age=300" }] },
+    { "source": "/miners-data.json", "headers": [{ "key": "Cache-Control", "value": "public, max-age=300" }] },
     { "source": "/fonts/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] }
   ]
 }

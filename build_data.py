@@ -46,23 +46,28 @@ def multicall(calls):
 _RC=[0x1,0x8082,0x800000000000808A,0x8000000080008000,0x808B,0x80000001,0x8000000080008081,0x8000000000008009,0x8A,0x88,0x80008009,0x8000000A,
      0x8000808B,0x800000000000008B,0x8000000000008089,0x8000000000008003,0x8000000000008002,0x8000000000000080,0x800A,0x800000008000000A,
      0x8000000080008081,0x8000000000008080,0x80000001,0x8000000080008008]
-_ROT=[[0,36,3,41,18],[1,44,10,45,2],[62,6,43,15,61],[28,55,25,21,56],[27,20,39,8,14]]
+# Keccak-f with every lane in its own variable: the round is written out once, as source, and compiled when the module loads.
+# Hashing a circuit id is the hot loop of build_miners.py (one hash per circuit), and loops over lists cost several times more.
+def _round_source():
+    rho=[0,1,62,28,27,36,44,6,55,20,3,10,43,25,39,41,45,15,21,8,18,2,61,56,14]          # by lane x + 5y
+    L=['def _f(%s):'%','.join('a%d'%i for i in range(25)),' M=0xFFFFFFFFFFFFFFFF',' for rc in _RC:']
+    for x in range(5): L.append('  c%d=%s'%(x,'^'.join('a%d'%(x+5*y) for y in range(5))))
+    for x in range(5): L.append('  d%d=c%d^((c%d<<1|c%d>>63)&M)'%(x,(x-1)%5,(x+1)%5,(x+1)%5))
+    for i in range(25):
+        x,y=i%5,i//5; r=rho[i]; dst=y+5*((2*x+3*y)%5)                                    # lane (x,y) moves to (y, 2x+3y)
+        L.append('  v=a%d^d%d; b%d=%s'%(i,x,dst,'(v<<%d|v>>%d)&M'%(r,64-r) if r else 'v'))
+    for i in range(25):
+        x,y=i%5,i//5; L.append('  a%d=b%d^(~b%d&b%d)'%(i,i,(x+1)%5+5*y,(x+2)%5+5*y))
+    L+=['  a0^=rc',' return ['+','.join('a%d'%i for i in range(25))+']']
+    return '\n'.join(L)
+exec(_round_source())
 def keccak256(data):
     """Keccak-256 as used by Ethereum (not SHA3-256), so the script needs nothing outside the standard library."""
-    M=(1<<64)-1; rol=lambda v,n:((v<<n)|(v>>(64-n)))&M if n else v
-    s=[[0]*5 for _ in range(5)]; p=bytearray(data); p.append(1); p+=b'\0'*((-len(p))%136); p[-1]|=0x80
+    p=bytearray(data); p.append(1); p+=b'\0'*((-len(p))%136); p[-1]|=0x80; a=[0]*25
     for o in range(0,len(p),136):
-        for i in range(17): s[i%5][i//5]^=int.from_bytes(p[o+8*i:o+8*i+8],'little')
-        for rc in _RC:
-            c=[s[x][0]^s[x][1]^s[x][2]^s[x][3]^s[x][4] for x in range(5)]
-            d=[c[(x-1)%5]^rol(c[(x+1)%5],1) for x in range(5)]
-            s=[[s[x][y]^d[x] for y in range(5)] for x in range(5)]
-            t=[[0]*5 for _ in range(5)]
-            for x in range(5):
-                for y in range(5): t[y][(2*x+3*y)%5]=rol(s[x][y],_ROT[x][y])
-            s=[[t[x][y]^((~t[(x+1)%5][y])&t[(x+2)%5][y]) for y in range(5)] for x in range(5)]
-            s[0][0]^=rc
-    return b''.join(s[i][0].to_bytes(8,'little') for i in range(4))
+        for i in range(17): a[i]^=int.from_bytes(p[o+8*i:o+8*i+8],'little')
+        a=_f(*a)
+    return b''.join(v.to_bytes(8,'little') for v in a[:4])
 sel=lambda sig: keccak256(sig.encode())[:4].hex()
 MINING='0x7E2E0DC66a3bD9103E69b766afA62d9f7b697b46'
 SEL,OWNER=sel('netlist(uint256)'),sel('ownerOf(uint256)')                      # on the circuit contracts
