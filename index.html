@@ -921,7 +921,6 @@ function panels(){
   $('c-fw').hidden=!nf;$('c-f').textContent=nf;$('c-fw').setAttribute('aria-pressed',spot==='floor');
   $('t-holders').setAttribute('aria-pressed',lbTab==='holders');$('t-blocks').setAttribute('aria-pressed',lbTab==='blocks');
   const cm=mode==='crowd'&&M,sw=a=>{const h=st.hby.get(a);return h?h.col:REST;};
-  {const qe=$('q');if(isW(spot))qe.value=spot;else if(/^0x[0-9a-f]{40}$/.test(qe.value.trim().toLowerCase()))qe.value='';}   // the field names the wallet on show
   $('t-holders').textContent=L(cm?'Wallets':'Champions');
   wallet();
   if(cm){const top=M.top[board],cr=[...M.crowd[board].entries()].filter(([t])=>blocks.some(b=>b.t.id===t)).sort((p,q)=>q[1].n-p[1].n).slice(0,8);
@@ -954,6 +953,9 @@ function wallet(){
   $('w-note').textContent=L('{0} in all. Numbers are BEM earned a day there.',LN(rows.length,'block','blocks'));
 }
 function filter(){
+  // The search field names the wallet on show. This must happen before the lit set is worked out: an address left in the field
+  // after its wallet view was closed would go on filtering the map.
+  {const qe=$('q');if(isW(spot))qe.value=spot;else if(/^0x[0-9a-f]{40}$/.test(qe.value.trim().toLowerCase())&&document.activeElement!==qe)qe.value='';}
   const q=$('q').value.trim().toLowerCase();let hits=null;
   if(q&&q!==spot){const id=/^\d+$/.test(q)?+q:-1,w=/^0x[0-9a-f]{2,}$/.test(q);   // a number is a block id, 0x… the start of a champion's address
     hits=blocks.filter(b=>b.t.id===id||b.t.en.toLowerCase().includes(q)||b.t.zh.includes(q)||D.fam[b.t.fam].toLowerCase().includes(q)||(w&&(slotOf(b)||{own:''}).own.startsWith(q)));}
@@ -967,7 +969,14 @@ function setMode(m){mode=m;for(const [id,k] of [['m-circ','circ'],['m-own','own'
 const wOf=a=>M&&M.by.get(a)||null,wHas=(a,bd,tid)=>{const e=wOf(a);return !!(e&&e.on[bd]&&e.on[bd].has(tid));};
 const inSet=(b,k,bd=board)=>{const s=D.boards[bd].slots[b.t.id];return k==='vacant'?!s:k==='floor'?!!(s&&s.floor):!!(s&&s.own===k)||wHas(k,bd,b.t.id);};
 const topOf=k=>k==='vacant'?blocks.find(b=>inSet(b,k)):(S[board].rows.find(r=>r.s.own===k)||S[board].rows.find(r=>inSet(r.b,k))||{}).b;
-function spotlight(own){spot=spot===own?null:own;if(spot){$('q').value='';if(spot.startsWith('0x'))setMode('own');if(!sel||!inSet(sel,spot))sel=topOf(spot)||sel;}filter();panels();if(sel)select(sel,false);}
+// A wallet view is entered from some colouring of the map and some selected block and, when closed, goes back to both
+// (to the block only if the viewer has not picked another one meanwhile: auto is the block the wallet view selected by itself).
+let back=null;
+const enterW=(was,wasMode)=>{if(!isW(was))back={mode:wasMode,sel,auto:null};},leaveW=()=>{if(back){const m=back;back=null;setMode(m.mode);if(m.sel&&sel===m.auto)sel=m.sel;}};
+function spotlight(own){const was=spot,wasMode=mode;spot=spot===own?null:own;
+  if(spot){$('q').value='';if(isW(spot)){enterW(was,wasMode);setMode('own');}if(!sel||!inSet(sel,spot))sel=topOf(spot)||sel;if(back&&!back.auto)back.auto=sel;}
+  else if(isW(was))leaveW();
+  filter();panels();if(sel)select(sel,false);}
 function setBoard(k){board=k;$('b-tapeout').setAttribute('aria-pressed',k==='tapeout');$('b-behemoth').setAttribute('aria-pressed',k==='behemoth');filter();panels();if(sel)select(sel,false);dirty=true;}
 
 // Links. The address bar mirrors what is on screen, so any view can be shared by copying it:
@@ -1001,7 +1010,7 @@ function readHash(){
 // Put the page into the state a link describes. Returns the block the camera should fly to, if the link is about one block.
 function applyState(o){
   if(!o)return null;live=false;if(o.lang&&o.lang!==lang)setLang(o.lang,true);
-  let bd=o.board||'tapeout',sp=o.spot||null,note='';
+  let bd=o.board||'tapeout',sp=o.spot||null,note='';const was=spot,wasMode=mode;
   if(sp){ // a set that is empty on this processor: show it on the one where it is not, or say so
     const has=k=>isW(sp)?S[k].hby.has(sp)||!!(wOf(sp)&&wOf(sp).on[k]):blocks.some(b=>inSet(b,sp,k)),k=has(bd)?bd:Object.keys(S).find(has);
     if(k)bd=k;
@@ -1009,7 +1018,9 @@ function applyState(o){
     else{note=isW(sp)?L('{0} has no circuits on the boards',short(sp)):L(sp==='vacant'?'No vacant blocks right now':'No searched blocks right now');sp=null;}}
   let b=o.id!=null?blocks.find(x=>x.t.id===o.id):null;const fly=b&&!sp?b:null;
   spot=null;$('q').value='';if(bd!==board)setBoard(bd);
+  if(isW(sp))enterW(was,wasMode);else back=null;
   setMode(o.crowd?'crowd':o.own||isW(sp)?'own':'circ');spot=sp;b=b||(sp&&topOf(sp))||sel;
+  if(back&&!back.auto&&o.id==null)back.auto=b;
   filter();panels();select(b,false);
   const cc=b.circ[board];if(o.inp&&cc&&cc.nIn&&!clocked(b))drive(b,bitsOf(o.inp,cc.nIn));else release(b);
   live=true;sync();if(note)toast(note);
@@ -1192,14 +1203,14 @@ cv.addEventListener('keydown',e=>{const s=60;let used=true;
 $('zin').onclick=()=>{zoomAt(free.x+free.w/2,free.y+free.h/2,1.6);kick();};$('zout').onclick=()=>{zoomAt(free.x+free.w/2,free.y+free.h/2,1/1.6);kick();};
 $('fit').onclick=()=>{touched=false;if(D){free=freeRect();fitK=Math.min(free.w/WW,free.h/WH);go(fitView());}kick();};
 $('b-tapeout').onclick=()=>{setBoard('tapeout');kick();};$('b-behemoth').onclick=()=>{setBoard('behemoth');kick();};
-$('m-circ').onclick=()=>{if(spot&&spot.startsWith('0x'))spot=null;setMode('circ');filter();panels();if(sel)select(sel,false);kick();};
+$('m-circ').onclick=()=>{if(spot&&spot.startsWith('0x')){spot=null;back=null;}setMode('circ');filter();panels();if(sel)select(sel,false);kick();};
 $('m-own').onclick=()=>{setMode('own');panels();kick();};$('m-crowd').onclick=()=>{setMode('crowd');panels();kick();};
 $('c-fw').onclick=()=>{spotlight('floor');kick();};
 $('c-vw').onclick=()=>{spotlight('vacant');kick();};
 $('t-holders').onclick=()=>{lbTab='holders';panels();};$('t-blocks').onclick=()=>{lbTab='blocks';panels();};
 $('q').addEventListener('input',()=>{const v=$('q').value.trim().toLowerCase();
   if(/^0x[0-9a-f]{40}$/.test(v)){applyState({spot:v,board});$('fit').click();return;}   // a whole address: light up that wallet
-  if(spot){spot=null;panels();sync();}filter();kick();});
+  if(spot){const w=isW(spot);spot=null;if(w)leaveW();filter();panels();if(sel)select(sel,false);}else filter();kick();});
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const h=filter();if(h.length){select(h[0],true);kick();}}});
 const pick=e=>{const el=e.target.closest('button');if(!el||!D)return;
   if(el.dataset.own){spotlight(el.dataset.own);kick();}
